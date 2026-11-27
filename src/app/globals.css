@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-cream: var(--cream);
+  --color-cream-soft: var(--cream-soft);
+  --color-otter: var(--otter);
+  --color-paper: var(--paper);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --sky: #b7e4fe;
+  --sky-soft: #e3f4ff;
+  --navy: #182a3a;
+  --navy-soft: #4a5d6e;
+  --cream: #f9d085;
+  --cream-soft: #fff4dc;
+  --otter: #b5571f;
+  --paper: #fffdf8;
+  --ink: #182a3a;
+  --ink-muted: #a9d6f0;
+
+  --background: var(--paper);
+  --foreground: var(--navy);
+  --card: #ffffff;
+  --card-foreground: var(--navy);
+  --popover: #ffffff;
+  --popover-foreground: var(--navy);
+  --primary: var(--navy);
+  --primary-foreground: var(--paper);
+  --secondary: var(--sky-soft);
+  --secondary-foreground: var(--navy);
+  --muted: #f4f1ea;
+  --muted-foreground: var(--navy-soft);
+  --accent: var(--cream-soft);
+  --accent-foreground: var(--navy);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e7e2d8;
+  --input: #e7e2d8;
+  --ring: #7cc4ef;
+  --chart-1: var(--sky);
+  --chart-2: var(--cream);
+  --chart-3: var(--otter);
+  --chart-4: var(--navy-soft);
+  --chart-5: var(--navy);
+  --radius: 0.875rem;
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--navy);
+  --sidebar-primary: var(--navy);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: var(--sky-soft);
+  --sidebar-accent-foreground: var(--navy);
+  --sidebar-border: #e7e2d8;
+  --sidebar-ring: #7cc4ef;
+}
+
+.dark {
+  --sky: #1c1c1e;
+  --sky-soft: #141414;
+  --navy: #f2f2f2;
+  --navy-soft: #a1a1a6;
+  --cream-soft: #241f16;
+  --otter: #e89a62;
+  --paper: #0a0a0a;
+  --ink: #000000;
+  --ink-muted: #a1a1a6;
+  --card: #161616;
+  --popover: #161616;
+  --muted: #1c1c1e;
+  --border: #2a2a2a;
+  --input: #2a2a2a;
+  --ring: #5a5a5f;
+  --sidebar-border: #2a2a2a;
+  color-scheme: dark;
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  max-width: 76rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}

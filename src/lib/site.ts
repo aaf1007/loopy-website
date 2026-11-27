@@ -1,0 +1,17 @@
+export const site = {
+  github: "https://github.com/aaf1007/loopy",
+  download: "/download/arm64",
+  downloadIntel: "/download/x64",
+  releases: "https://github.com/aaf1007/loopy/releases",
+  issues: "https://github.com/aaf1007/loopy/issues",
+  license: "https://github.com/aaf1007/loopy/blob/main/LICENSE",
+};
+
+export const agents = [
+  { name: "Claude Code", logo: "/agents/claude-ai-icon.svg" },
+  { name: "Codex", logo: "/agents/openai_dark.svg" },
+  { name: "Cursor", logo: "/agents/cursor_light.svg" },
+  { name: "OpenCode", logo: "/agents/opencode-dark.svg" },
+  { name: "Grok", logo: "/agents/grok-dark.svg" },
+  { name: "Antigravity", logo: "/agents/antigravity.svg" },
+];
