@@ -1,0 +1,56 @@
+.ph {
+  --bg: var(--background);
+  --ink: var(--navy);
+  --ink-2: var(--navy-soft);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ph { position: relative; overflow: hidden; isolation: isolate; padding-bottom: 0; }
+.ph-field { position: absolute; top: 0; left: 0; width: 100%; height: 820px; z-index: 0; pointer-events: none; }
+.ph-nav, .ph-copy, .ph-win { position: relative; z-index: 2; }
+
+.ph-nav { display: flex; align-items: center; justify-content: space-between; max-width: 78rem; height: 64px; margin: 0 auto; padding: 0 24px; }
+.ph-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.ph-logo img { border-radius: 7px; }
+.ph-beta { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; }
+.ph-actions { display: flex; align-items: center; gap: 8px; }
+.ph-links { display: flex; gap: 28px; position: absolute; left: 50%; transform: translateX(-50%); }
+.ph-links a { color: var(--ink-2); font-size: 14.5px; text-decoration: none; transition: color 140ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ph-links a:hover { color: var(--ink); } }
+@media (max-width: 720px) { .ph-links { display: none; } }
+
+.ph-copy { max-width: 62rem; margin: 0 auto; padding: 72px 24px 0; text-align: center; }
+.ph-copy h1 { margin: 0 auto; font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+.ph-copy p { max-width: 34rem; margin: 18px auto 0; font-size: 1.05rem; line-height: 1.55; color: var(--ink-2); text-wrap: balance; }
+
+
+.ph-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+.ph-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 3px; border: 1px solid transparent; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease); }
+.ph-btn:active { transform: scale(0.97); }
+.ph-btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
+.ph-btn-solid { background: #000; border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+.ph-btn-ghost { background: color-mix(in srgb, var(--ink) 5%, transparent); border-color: var(--line); color: var(--ink); backdrop-filter: blur(8px); }
+@media (hover: hover) and (pointer: fine) {
+  .ph-btn-solid:hover { background: #121212; border-color: rgba(255, 255, 255, 0.34); }
+  .ph-btn-ghost:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+}
+
+.ph-win { max-width: 70rem; max-height: 560px; margin: 48px auto 0; border-radius: 6px 6px 0 0; border: 1px solid var(--line); border-bottom: 0; background: var(--surface); overflow: hidden; box-shadow: var(--win-shadow); }
+.ph-win::after { content: ""; position: absolute; inset: auto 0 0 0; height: 35%; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+.ph-win img { display: block; width: 100%; }
+.ph-win .shot-dark { display: none; }
+.dark .ph-win .shot-dark { display: block; }
+.dark .ph-win .shot-light { display: none; }
+@media (max-width: 720px) { .ph-win { margin: 40px 12px 0; } }
+
+@keyframes ph-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-rise { animation: ph-rise 900ms var(--ease) both; animation-delay: calc(240ms + var(--i, 0) * 90ms); }
+}
+
+.ph-copy .ph-note { margin-top: 14px; font-size: 13px; color: #737373; }
+.ph-copy .ph-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }

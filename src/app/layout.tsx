@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Nunito } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
-const nunito = Nunito({
+const geist = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
 });
@@ -16,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Loopy: the calm control room for your coding agents",
   description:
-    "Run Claude Code, Codex and more side by side, across every project. Free and open source for macOS.",
+    "Run Claude Code, Codex and more side by side, across every project. Free and open source for macOS, Windows and Linux.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,10 +25,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ScrollProgress />
           {children}
         </ThemeProvider>
       </body>

@@ -1,60 +1,44 @@
-import { cn } from "cn";
-
-import { Card, CardContent } from "@/components/ui/card";
+import { Frame, SectionHead } from "@/components/grid-frame";
+import { Reveal } from "@/components/reveal";
 
 const points = [
   {
-    title: "No account",
-    description: "Download it and start. Loopy never asks you to sign up.",
-  },
-  {
     title: "No tracking",
-    description:
-      "Your threads and settings stay on your Mac. Your code goes only to the agents you run.",
+    description: "Your threads and settings stay on your computer. Your code goes only to the agents you run.",
   },
   {
     title: "Your own plans",
-    description:
-      "Agents run on the subscriptions and API keys you already have. Nothing in between.",
+    description: "Agents run on the subscriptions and API keys you already have. Nothing in between.",
   },
 ];
 
-const Feature3 = ({ className }: { className?: string }) => {
-  return (
-    <section
-      id="privacy"
-      className={cn("scroll-mt-8 bg-ink py-24 text-[#fffdf8] md:py-32", className)}
-    >
-      <div className="container">
-        <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <h2 className="text-4xl font-extrabold tracking-tight text-balance md:text-5xl">
-            Your agents. Your Mac. Your subscriptions.
-          </h2>
-          <p className="mt-4 max-w-xl text-lg font-medium text-ink-muted">
-            Loopy is a window onto the agents you already use, not another
-            service between you and them.
-          </p>
-
-          <div className="mt-14 grid w-full grid-cols-1 gap-5 md:grid-cols-3">
-            {points.map((point) => (
-              <Card
-                key={point.title}
-                className="rounded-3xl border-0 bg-white/[0.06] py-7 text-left text-[#fffdf8] ring-1 ring-white/10"
-              >
-                <CardContent className="px-7">
-                  <span className="mb-5 block size-2.5 rounded-full bg-cream" />
-                  <h3 className="mb-2 text-xl font-extrabold">{point.title}</h3>
-                  <p className="leading-snug font-medium text-ink-muted/90">
-                    {point.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+const Feature3 = () => (
+  <section id="privacy" className="scroll-mt-8">
+    <Frame>
+      <Reveal>
+        <SectionHead
+          eyebrow="Privacy"
+          title="Your agents. Your computer. Your subscriptions."
+          description="Loopy is a window onto the agents you already use, not another service between you and them."
+        />
+      </Reveal>
+      <div className="grid border-t border-line md:grid-cols-2">
+        {points.map((point, i) => (
+          <Reveal
+            key={point.title}
+            index={i}
+            className="border-b border-line last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"
+          >
+            <div className="flex h-full min-h-52 flex-col p-6 md:p-10">
+              <span className="font-mono text-xs text-faint">0{i + 1}</span>
+              <h3 className="mt-auto text-lg font-semibold tracking-tight text-navy">{point.title}</h3>
+              <p className="mt-2 max-w-xs leading-snug text-navy-soft">{point.description}</p>
+            </div>
+          </Reveal>
+        ))}
       </div>
-    </section>
-  );
-};
+    </Frame>
+  </section>
+);
 
 export { Feature3 };
