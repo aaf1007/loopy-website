@@ -3,20 +3,22 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { Button } from "@/components/ui/button";
+import { cn } from "cn";
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="rounded-full hover:bg-card/60"
-      aria-label="Toggle dark mode"
+    <button
+      type="button"
+      aria-label="Toggle light and dark mode"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className={cn(
+        "inline-flex size-[34px] items-center justify-center rounded-[3px] border border-line bg-foreground/5 text-navy-soft transition-colors hover:bg-foreground/10 hover:text-navy",
+        className,
+      )}
     >
       <Sun className="size-4 dark:hidden" />
       <Moon className="hidden size-4 dark:block" />
-    </Button>
+    </button>
   );
 }

@@ -5,10 +5,19 @@ import { site } from "@/lib/site";
 const REPO = "aaf1007/loopy";
 
 // Release files carry the version in their name, so look up the latest release
-// and send the visitor straight to its .dmg. Falls back to the releases page.
+// and send the visitor straight to the right installer. Falls back to the releases page.
+const builds: Record<string, (name: string) => boolean> = {
+  arm64: (n) => n.endsWith("-arm64.dmg"),
+  x64: (n) => n.endsWith("-x64.dmg"),
+  windows: (n) => n.endsWith("-x64.exe"),
+  linux: (n) => n.endsWith("x86_64.AppImage"),
+  "linux-arm64": (n) => n.endsWith("arm64.AppImage"),
+};
+
 export async function GET(_request: Request, { params }: RouteContext<"/download/[arch]">) {
   const { arch } = await params;
-  if (arch !== "arm64" && arch !== "x64") redirect(site.releases);
+  const match = builds[arch];
+  if (!match) redirect(site.releases);
 
   let url: string | undefined;
   try {
@@ -20,7 +29,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/download
       const release = (await response.json()) as {
         assets: { name: string; browser_download_url: string }[];
       };
-      url = release.assets.find((asset) => asset.name.endsWith(`-${arch}.dmg`))?.browser_download_url;
+      url = release.assets.find((asset) => match(asset.name))?.browser_download_url;
     }
   } catch {}
 

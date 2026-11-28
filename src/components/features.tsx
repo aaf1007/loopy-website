@@ -1,33 +1,18 @@
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
-import { agents } from "@/lib/site";
 
-// Shows one region of a 1440x900 app screenshot, in the current theme.
-const SHOT_W = 1440;
-const Crop = ({ name, x, y, w, h }: { name: string; x: number; y: number; w: number; h: number }) => {
-  const style = { width: `${(SHOT_W / w) * 100}%`, left: `-${(x / w) * 100}%`, top: `-${(y / h) * 100}%` };
-  return (
-    <div className="flex min-h-40 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-sky-soft p-4">
-      <div
-        className="relative w-full overflow-hidden rounded-xl bg-card shadow-[0_12px_30px_-18px_rgb(24_42_58/0.5)] ring-1 ring-navy/10"
-        style={{ aspectRatio: `${w} / ${h}` }}
-      >
-        <img src={`/screens/${name}.png`} alt="" className="absolute max-w-none dark:hidden" style={style} />
-        <img src={`/screens/${name}-dark.png`} alt="" className="absolute hidden max-w-none dark:block" style={style} />
-      </div>
-    </div>
-  );
-};
+import { Frame, SectionHead, btnGhost, btnSolid } from "@/components/grid-frame";
+import { Reveal } from "@/components/reveal";
+import { Button } from "@/components/ui/button";
+import { AppView } from "@/components/app-view";
+import { DownloadLink } from "@/components/download-link";
+import { agents, site } from "@/lib/site";
 
 const AgentsGrid = () => (
-  <div className="grid min-h-40 flex-1 grid-cols-3 gap-2 rounded-2xl bg-cream-soft p-3">
+  <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[3px] bg-line ring-1 ring-line">
     {agents.map((agent) => (
-      <div
-        key={agent.name}
-        className="flex flex-col items-center justify-center gap-2 rounded-xl bg-card/80 text-sm font-bold text-navy"
-      >
+      <div key={agent.name} className="flex flex-col items-center justify-center gap-2 bg-surface py-5 text-xs font-medium text-navy-soft">
         <span
           aria-hidden
-          className="size-6 bg-current"
+          className="size-5 bg-current"
           style={{
             maskImage: `url(${agent.logo})`,
             maskSize: "contain",
@@ -41,43 +26,81 @@ const AgentsGrid = () => (
   </div>
 );
 
-const Features = () => (
-  <section id="features" className="scroll-mt-8 py-24 md:py-32">
-    <div className="container">
-      <div className="mx-auto mb-14 max-w-2xl text-center">
-        <h2 className="text-4xl font-extrabold tracking-tight text-navy md:text-5xl">
-          Every agent, at a glance
-        </h2>
-        <p className="mt-4 text-lg font-medium text-navy-soft">
-          Stop juggling terminal tabs. Loopy keeps every thread, project and
-          agent in one quiet window.
-        </p>
-      </div>
-      <BentoGrid>
-        <BentoGridItem
-          className="md:col-span-2"
-          header={<Crop name="app" x={0} y={104} w={760} h={250} />}
-          title="Every project, one sidebar"
-          description="Threads from all your repos in one list, grouped by project, with the newest work on top."
-        />
-        <BentoGridItem
-          header={<Crop name="approval" x={4} y={238} w={248} h={196} />}
-          title="See who needs you"
-          description="A dot shows which agents are working, done, or waiting on your answer."
-        />
-        <BentoGridItem
-          header={<Crop name="app" x={1148} y={184} w={280} h={108} />}
-          title="Worktrees that keep your work"
-          description="Give each thread its own Git worktree. Loopy won't delete one that still has unsaved changes."
-        />
-        <BentoGridItem
-          className="md:col-span-2"
-          header={<AgentsGrid />}
-          title="Bring your own agents"
-          description="Sign in to Claude Code, Codex, Cursor and more with the plans you already have. Loopy never meters or resells anything."
-        />
-      </BentoGrid>
+const Cell = ({ title, description, children }: { title: string; description: string; children: React.ReactNode }) => (
+  <div className="flex h-full flex-col gap-8 p-6 md:p-10">
+    <div>
+      <h3 className="text-lg font-semibold tracking-tight text-navy">{title}</h3>
+      <p className="mt-2 max-w-sm leading-snug text-navy-soft">{description}</p>
     </div>
+    <div className="mt-auto">{children}</div>
+  </div>
+);
+
+const Features = () => (
+  <section id="features" className="scroll-mt-8">
+    <Frame>
+      <Reveal>
+        <SectionHead
+          eyebrow="Features"
+          title="Every agent, at a glance"
+          description="Stop juggling terminal tabs. Loopy keeps every thread, project and agent in one quiet window."
+          actions={
+            <>
+              <Button asChild variant="ghost" className={btnGhost}>
+                <a href={site.github}>View on GitHub</a>
+              </Button>
+              <Button asChild className={btnSolid}>
+                <DownloadLink icon short />
+              </Button>
+            </>
+          }
+        />
+      </Reveal>
+
+      <Reveal className="border-t border-line">
+        <div className="grid md:grid-cols-[5fr_7fr]">
+          <div className="flex flex-col justify-center p-6 md:border-r md:border-line md:p-10">
+            <h3 className="text-lg font-semibold tracking-tight text-navy">Every project, one sidebar</h3>
+            <p className="mt-2 max-w-sm leading-snug text-navy-soft">
+              Threads from all your repos in one list, grouped by project, with the newest work on top.
+            </p>
+          </div>
+          <div className="border-t border-line bg-surface p-6 md:border-t-0 md:p-10">
+            <AppView view="thread" x={0} y={96} w={700} h={390} />
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="grid border-t border-line md:grid-cols-3">
+        {[
+          {
+            title: "See who needs you",
+            description: "A dot shows which agents are working, done, or waiting on your answer.",
+            visual: <AppView view="approval" x={482} y={196} w={346} h={126} />,
+          },
+          {
+            title: "Worktrees that keep your work",
+            description: "Give each thread its own Git worktree. Loopy won't delete one that still has unsaved changes.",
+            visual: <AppView view="worktree" x={478} y={504} w={224} h={146} />,
+          },
+          {
+            title: "Bring your own agents",
+            description: "Sign in to Claude Code, Codex, Cursor and more with the plans you already have.",
+            visual: <AgentsGrid />,
+          },
+        ].map((item, i) => (
+          <Reveal
+            key={item.title}
+            index={i}
+            className="border-b border-line last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"
+          >
+            <Cell title={item.title} description={item.description}>
+              {item.visual}
+            </Cell>
+          </Reveal>
+        ))}
+      </div>
+    </Frame>
   </section>
 );
 

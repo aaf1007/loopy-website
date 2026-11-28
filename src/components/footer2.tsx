@@ -1,14 +1,18 @@
 import Link from "next/link";
-import { cn } from "cn";
 
+import { Frame } from "@/components/grid-frame";
+import { LoopyIcon } from "@/components/loopy-icon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
-const sections = [
+const columns = [
   {
     title: "Product",
     links: [
-      { name: "Features", href: "#features" },
-      { name: "Download", href: site.download },
+      { name: "Features", href: "/#features" },
+      { name: "Privacy", href: "/#privacy" },
+      { name: "FAQ", href: "/#faq" },
+      { name: "Download", href: site.downloads },
       { name: "Releases", href: site.releases },
     ],
   },
@@ -22,51 +26,52 @@ const sections = [
   },
 ];
 
-const Footer2 = ({ className }: { className?: string }) => {
-  return (
-    <section className={cn("py-16", className)}>
-      <div className="container">
-        <footer>
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-6">
-            <div className="col-span-2 mb-4 lg:col-span-4 lg:mb-0">
-              <Link href="/" aria-label="Loopy home">
-                <img src="/brand/wordmark.svg" alt="" className="h-7 dark:hidden" />
-                <img src="/brand/wordmark-light.svg" alt="" className="hidden h-7 dark:block" />
-              </Link>
-              <p className="mt-4 text-sm font-semibold text-navy-soft">
-                A workspace for coding agents.
-              </p>
-            </div>
-            {sections.map((section) => (
-              <div key={section.title}>
-                <h3 className="mb-4 text-sm font-extrabold text-navy">
-                  {section.title}
-                </h3>
-                <ul className="space-y-3 text-sm font-semibold text-navy-soft">
-                  {section.links.map((link) => (
-                    <li key={link.name} className="hover:text-navy">
-                      <a href={link.href}>{link.name}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+const linkClass = "text-navy-soft underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-navy hover:decoration-foreground/50";
+
+const Footer2 = () => (
+  <footer>
+    <Frame>
+      <div className="grid md:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="flex flex-col justify-between gap-10 border-b border-line p-6 md:border-r md:border-b-0 md:p-10">
+          <div>
+            <Link href="/" aria-label="Loopy home" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-navy">
+              <LoopyIcon size={26} className="rounded-[7px]" />
+              Loopy
+              <span className="rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-navy-soft uppercase">Beta</span>
+            </Link>
+            <p className="mt-4 max-w-56 text-sm leading-snug text-navy-soft">A workspace for coding agents, free and open source.</p>
           </div>
-          <div className="mt-12 flex flex-col justify-between gap-4 border-t border-border pt-8 text-xs font-semibold text-navy-soft md:flex-row md:items-center">
-            <p>© 2026 Loopy. Built on open-source T3 Code.</p>
-            <ul className="flex gap-5">
-              <li className="hover:text-navy">
-                <a href="/privacy">Privacy</a>
-              </li>
-              <li className="hover:text-navy">
-                <a href="/terms">Terms</a>
-              </li>
+          <div className="flex items-center justify-between gap-4">
+            <p className="font-mono text-xs text-faint">© 2026 Loopy · Built on open-source T3 Code</p>
+            <ThemeToggle />
+          </div>
+        </div>
+        {columns.map((col) => (
+          <div key={col.title} className="border-b border-line p-6 last:border-b-0 md:border-r md:border-b-0 md:p-10 md:last:border-r-0">
+            <h3 className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">{col.title}</h3>
+            <ul className="mt-5 space-y-3 text-sm">
+              {col.links.map((link) => (
+                <li key={link.name}>
+                  <a href={link.href} className={linkClass}>
+                    {link.name}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
-        </footer>
+        ))}
       </div>
-    </section>
-  );
-};
+
+      <div aria-hidden className="relative h-32 overflow-hidden border-t border-line select-none md:h-52">
+        <span
+          className="absolute inset-x-0 top-0 text-center text-[clamp(8rem,30vw,22rem)] leading-[0.85] font-semibold tracking-tighter text-transparent"
+          style={{ WebkitTextStroke: "1px var(--stroke)" }}
+        >
+          Loopy
+        </span>
+      </div>
+    </Frame>
+  </footer>
+);
 
 export { Footer2 };

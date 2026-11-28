@@ -1,6 +1,5 @@
-import { cn } from "cn";
-
-import { Badge } from "@/components/ui/badge";
+import { Frame, SectionHead } from "@/components/grid-frame";
+import { Reveal } from "@/components/reveal";
 
 const faqs = [
   {
@@ -14,18 +13,14 @@ const faqs = [
       "Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity, Kiro and more. Each one signs in with your own account.",
   },
   {
-    question: "Does my code leave my Mac?",
+    question: "Does my code leave my computer?",
     answer:
-      "Loopy runs on your Mac and keeps your threads there. Your code goes only to the agents you choose to run.",
+      "Loopy runs on your computer and keeps your threads there. Your code goes only to the agents you choose to run.",
   },
   {
-    question: "Do I need an account?",
-    answer: "No. There is no Loopy account to make.",
-  },
-  {
-    question: "What about Windows, Linux or iPhone?",
+    question: "Which platforms does Loopy run on?",
     answer:
-      "Loopy is for macOS today, on Apple Silicon and Intel. An iPhone app is next.",
+      "macOS (Apple Silicon and Intel), Windows and Linux. An iPhone app is next.",
   },
   {
     question: "Where did Loopy come from?",
@@ -33,38 +28,31 @@ const faqs = [
   },
 ];
 
-const Faq5 = ({ className }: { className?: string }) => {
-  return (
-    <section id="faq" className={cn("scroll-mt-8 py-24 md:py-32", className)}>
-      <div className="container">
-        <div className="text-center">
-          <Badge className="rounded-full bg-sky-soft px-3 text-xs font-bold text-navy">
-            FAQ
-          </Badge>
-          <h2 className="mt-4 text-4xl font-extrabold tracking-tight text-navy md:text-5xl">
-            Questions, answered
-          </h2>
-        </div>
-        <div className="mx-auto mt-14 grid max-w-4xl gap-x-12 gap-y-10 md:grid-cols-2">
-          {faqs.map((faq, index) => (
-            <div key={faq.question} className="flex gap-4">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream-soft font-mono text-xs font-bold text-otter">
-                {index + 1}
-              </span>
+const Faq5 = () => (
+  <section id="faq" className="scroll-mt-8">
+    <Frame>
+      <Reveal>
+        <SectionHead eyebrow="FAQ" title="Questions, answered" />
+      </Reveal>
+      <div className="grid border-t border-line md:grid-cols-2">
+        {faqs.map((faq, index) => (
+          <Reveal
+            key={faq.question}
+            index={index % 2}
+            className="border-b border-line last:border-b-0 md:odd:border-r md:last:col-span-2 md:last:border-r-0"
+          >
+            <div className="flex h-full gap-5 p-6 md:p-10">
+              <span className="font-mono text-xs leading-7 text-faint">0{index + 1}</span>
               <div>
-                <h3 className="mb-1.5 text-lg font-extrabold text-navy">
-                  {faq.question}
-                </h3>
-                <p className="leading-snug font-medium text-navy-soft">
-                  {faq.answer}
-                </p>
+                <h3 className="text-lg font-semibold tracking-tight text-navy">{faq.question}</h3>
+                <p className="mt-2 leading-snug text-navy-soft">{faq.answer}</p>
               </div>
             </div>
-          ))}
-        </div>
+          </Reveal>
+        ))}
       </div>
-    </section>
-  );
-};
+    </Frame>
+  </section>
+);
 
 export { Faq5 };

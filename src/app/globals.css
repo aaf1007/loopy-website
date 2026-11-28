@@ -5,6 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-line: var(--line);
+  --color-faint: var(--faint);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-sky: var(--sky);
@@ -59,16 +62,23 @@
 }
 
 :root {
-  --sky: #b7e4fe;
-  --sky-soft: #e3f4ff;
-  --navy: #182a3a;
-  --navy-soft: #4a5d6e;
-  --cream: #f9d085;
-  --cream-soft: #fff4dc;
-  --otter: #b5571f;
-  --paper: #fffdf8;
-  --ink: #182a3a;
-  --ink-muted: #a9d6f0;
+  --sky: #efefef;
+  --sky-soft: #f6f6f6;
+  --navy: #0a0a0a;
+  --navy-soft: #5c5c5c;
+  --cream: #404040;
+  --cream-soft: #efefef;
+  --otter: #525252;
+  --paper: #fafafa;
+  --ink: #0a0a0a;
+  --ink-muted: #737373;
+
+  --line: rgba(0, 0, 0, 0.1);
+  --faint: rgba(0, 0, 0, 0.45);
+  --surface: #f2f2f2;
+  --hatch: rgba(0, 0, 0, 0.06);
+  --stroke: rgba(0, 0, 0, 0.1);
+  --win-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.18);
 
   --background: var(--paper);
   --foreground: var(--navy);
@@ -80,46 +90,54 @@
   --primary-foreground: var(--paper);
   --secondary: var(--sky-soft);
   --secondary-foreground: var(--navy);
-  --muted: #f4f1ea;
+  --muted: #f0f0f0;
   --muted-foreground: var(--navy-soft);
   --accent: var(--cream-soft);
   --accent-foreground: var(--navy);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e7e2d8;
-  --input: #e7e2d8;
-  --ring: #7cc4ef;
-  --chart-1: var(--sky);
-  --chart-2: var(--cream);
-  --chart-3: var(--otter);
-  --chart-4: var(--navy-soft);
-  --chart-5: var(--navy);
-  --radius: 0.875rem;
+  --border: #e4e4e4;
+  --input: #e4e4e4;
+  --ring: #a3a3a3;
+  --chart-1: #d4d4d4;
+  --chart-2: #a3a3a3;
+  --chart-3: #737373;
+  --chart-4: #525252;
+  --chart-5: #262626;
+  --radius: 0.25rem;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --sidebar: var(--paper);
   --sidebar-foreground: var(--navy);
   --sidebar-primary: var(--navy);
   --sidebar-primary-foreground: var(--paper);
   --sidebar-accent: var(--sky-soft);
   --sidebar-accent-foreground: var(--navy);
-  --sidebar-border: #e7e2d8;
-  --sidebar-ring: #7cc4ef;
+  --sidebar-border: #e4e4e4;
+  --sidebar-ring: #a3a3a3;
 }
 
 .dark {
-  --sky: #1c1c1e;
-  --sky-soft: #141414;
-  --navy: #f2f2f2;
-  --navy-soft: #a1a1a6;
-  --cream-soft: #241f16;
-  --otter: #e89a62;
-  --paper: #0a0a0a;
-  --ink: #000000;
-  --ink-muted: #a1a1a6;
-  --card: #161616;
-  --popover: #161616;
-  --muted: #1c1c1e;
-  --border: #2a2a2a;
-  --input: #2a2a2a;
+  --sky: #141414;
+  --sky-soft: #0e0e0e;
+  --navy: #ededed;
+  --navy-soft: #a3a3a3;
+  --cream: #d4d4d4;
+  --cream-soft: #171717;
+  --otter: #a3a3a3;
+  --paper: #060606;
+  --ink: #0a0a0a;
+  --ink-muted: #a3a3a3;
+  --card: #0e0e0e;
+  --popover: #0e0e0e;
+  --muted: #141414;
+  --border: #1f1f1f;
+  --input: #1f1f1f;
   --ring: #5a5a5f;
+  --line: rgba(255, 255, 255, 0.1);
+  --faint: rgba(255, 255, 255, 0.42);
+  --surface: #0a0a0a;
+  --hatch: rgba(255, 255, 255, 0.05);
+  --stroke: rgba(255, 255, 255, 0.09);
+  --win-shadow: 0 40px 120px -30px rgba(255, 255, 255, 0.07);
   --sidebar-border: #2a2a2a;
   color-scheme: dark;
 }
@@ -143,4 +161,21 @@
   html {
     @apply font-sans scroll-smooth;
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 800ms var(--ease-expo), transform 800ms var(--ease-expo);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .reveal[data-reveal="armed"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Download page: flag the visitor's platform (set by <OsDetect />). */
+html[data-os="mac"] [data-platform="mac"] .os-badge,
+html[data-os="windows"] [data-platform="windows"] .os-badge,
+html[data-os="linux"] [data-platform="linux"] .os-badge {
+  display: inline-block;
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 822 822" fill="none">
+  <title>Loopy icon, dark</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2a2c"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+  </defs>
+  <rect x="102" y="102" width="818" height="818" rx="210" fill="url(#bg)" stroke="#ffffff" stroke-opacity=".14" stroke-width="3"/>
+  <path d="M301 345a60 60 0 0 1 60-60h91a60 60 0 0 1 60 60v188L366 680c-39-15-65-55-65-100z" fill="#f2f2f3"/>
+  <path d="M560 560h120a59 59 0 0 1 59 59v45a59 59 0 0 1-59 58H398z" fill="#f2f2f3"/>
+</svg>
