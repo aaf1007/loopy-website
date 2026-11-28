@@ -7,7 +7,7 @@
  * server port and its own single-instance lock. Your live Loopy session is never touched or
  * captured; only seeded demo projects appear.
  *
- * Needs: macOS, /Applications/Loopy.app (or "Loopy (Beta).app"), Screen Recording permission
+ * Needs: Node.js 22.16 or later (node:sqlite), macOS, /Applications/Loopy.app (or "Loopy (Beta).app"), Screen Recording permission
  * for the terminal. Output:
  *   public/screens/app[-dark].png        native-window screenshots (hero)
  *   public/mock/{thread,approval,worktree}-{light,dark}.html + app.css + assets/
@@ -23,8 +23,12 @@ import { chromium } from "playwright-core";
 import sharp from "sharp";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
-const SCREENS_DIR = path.join(REPO_ROOT, "public", "screens");
-const MOCK_DIR = path.join(REPO_ROOT, "public", "mock");
+const FINAL_SCREENS_DIR = path.join(REPO_ROOT, "public", "screens");
+const FINAL_MOCK_DIR = path.join(REPO_ROOT, "public", "mock");
+// Output is staged in the temp dir and copied over the real folders only after a complete run,
+// so a failed capture never leaves a half-written public/mock or public/screens.
+let SCREENS_DIR = FINAL_SCREENS_DIR;
+let MOCK_DIR = FINAL_MOCK_DIR;
 
 function initGitRepo(dir, files, uncommitted = {}) {
   fs.mkdirSync(dir, { recursive: true });
@@ -34,7 +38,8 @@ function initGitRepo(dir, files, uncommitted = {}) {
     fs.writeFileSync(target, content);
   }
   const gitEnv = {
-    ...process.env,
+    // Drop inherited GIT_* (GIT_DIR etc.) so these commands can only touch the temp repo.
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
     GIT_AUTHOR_NAME: "Loopy Demo",
     GIT_AUTHOR_EMAIL: "demo@loopy.local",
     GIT_COMMITTER_NAME: "Loopy Demo",
@@ -797,7 +802,17 @@ function seedDatabase(dbPath, workspaces) {
 const APPS = ["/Applications/Loopy.app", "/Applications/Loopy (Beta).app"];
 const WIDTH = 1440;
 const HEIGHT = 900;
-const CDP_PORT = 9333;
+// A free port per run, so we can only ever attach to the instance we started.
+let cdpPort = 0;
+const getFreePort = () =>
+  new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function resolveApp() {
@@ -867,7 +882,7 @@ app.run()
 }
 
 function launchApp(app, home) {
-  const child = spawn(app.bin, [`--remote-debugging-port=${CDP_PORT}`, "--use-mock-keychain"], {
+  const child = spawn(app.bin, [`--remote-debugging-port=${cdpPort}`, "--use-mock-keychain"], {
     env: {
       ...process.env,
       HOME: home,
@@ -883,7 +898,7 @@ async function connect() {
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     try {
-      const browser = await chromium.connectOverCDP(`http://127.0.0.1:${CDP_PORT}`);
+      const browser = await chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`);
       const page = browser.contexts()[0]?.pages()[0];
       if (page) return { browser, page };
       await browser.close();
@@ -894,10 +909,14 @@ async function connect() {
 }
 
 async function quit(child) {
-  if (child.exitCode !== null) return;
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((r) => child.once("exit", r));
   child.kill("SIGTERM");
-  await Promise.race([new Promise((r) => child.once("exit", r)), sleep(8000)]);
-  if (child.exitCode === null) child.kill("SIGKILL");
+  await Promise.race([exited, sleep(8000)]);
+  if (child.exitCode === null && child.signalCode === null) {
+    child.kill("SIGKILL");
+    await exited; // never return while the old process may still hold its database files
+  }
 }
 
 async function setScheme(page, scheme) {
@@ -979,6 +998,8 @@ async function snapshotUi(page) {
     root.querySelectorAll("script, link, style, noscript, meta[http-equiv]").forEach((n) => n.remove());
     root.querySelectorAll("a[href]").forEach((n) => n.removeAttribute("href"));
     root.querySelectorAll("[autofocus]").forEach((n) => n.removeAttribute("autofocus"));
+    // Inert removes everything from focus and input, which pointer-events:none alone does not.
+    root.querySelector("body")?.setAttribute("inert", "");
     // Drop attributes that carry local paths (throwaway workspace locations).
     for (const el of root.querySelectorAll("*")) {
       for (const attr of [...el.attributes]) if (/\/(var\/folders|private|Users)\//.test(attr.value)) el.removeAttribute(attr.name);
@@ -1034,6 +1055,9 @@ async function main() {
   const home = path.join(tmp, "home");
   const userdata = path.join(home, ".loopy", "userdata");
   fs.mkdirSync(userdata, { recursive: true });
+  cdpPort = await getFreePort();
+  SCREENS_DIR = path.join(tmp, "out-screens");
+  MOCK_DIR = path.join(tmp, "out-mock");
   fs.mkdirSync(SCREENS_DIR, { recursive: true });
   const winTool = buildWindowIdTool(tmp);
 
@@ -1117,14 +1141,13 @@ async function main() {
     const backdropTool = buildBackdropTool(tmp);
     if (process.env.LOOPY_CAPTURE_HOLD) {
       await applyAppearance(page, { translucent: false });
-      console.log("HOLD: app left running on CDP port", CDP_PORT);
+      console.log("HOLD: app left running on CDP port", cdpPort);
       await sleep(Number(process.env.LOOPY_CAPTURE_HOLD) * 1000);
       return;
     }
 
     // Part 1: static snapshots of the real UI (solid sidebar, dither off).
     await applyAppearance(page, { translucent: false });
-    fs.rmSync(MOCK_DIR, { recursive: true, force: true });
     fs.mkdirSync(MOCK_DIR, { recursive: true });
     let wroteCss = false;
     for (const scheme of ["light", "dark"]) {
@@ -1161,6 +1184,17 @@ async function main() {
       await grab(winTool, pid, page, path.join(SCREENS_DIR, `app${suffix}.png`));
       console.log(`Captured ${scheme} screenshot.`);
     }
+
+    // Everything succeeded: verify the bundle, then replace the real folders.
+    const expected = ["app.css", ...["thread", "approval", "worktree"].flatMap((v) => [`${v}-light.html`, `${v}-dark.html`])];
+    const missing = expected.filter((f) => !fs.existsSync(path.join(MOCK_DIR, f)));
+    if (missing.length || !fs.existsSync(path.join(SCREENS_DIR, "app.png")) || !fs.existsSync(path.join(SCREENS_DIR, "app-dark.png"))) {
+      throw new Error(`Incomplete capture, leaving public/ untouched. Missing: ${missing.join(", ") || "screenshots"}`);
+    }
+    fs.rmSync(FINAL_MOCK_DIR, { recursive: true, force: true });
+    fs.cpSync(MOCK_DIR, FINAL_MOCK_DIR, { recursive: true });
+    fs.mkdirSync(FINAL_SCREENS_DIR, { recursive: true });
+    for (const f of ["app.png", "app-dark.png"]) fs.copyFileSync(path.join(SCREENS_DIR, f), path.join(FINAL_SCREENS_DIR, f));
     console.log(`Done (${app.label}): public/screens/app*.png and public/mock/.`);
   } finally {
     backdrop?.kill();

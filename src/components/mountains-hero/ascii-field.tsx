@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 type RGB = [number, number, number];
 
@@ -61,14 +61,22 @@ const BRUSH = 84;
  * bottom-up, as scattered cells; thins out around the copy marked [data-clear];
  * and a mouse leaves a fading trail. Nothing moves under prefers-reduced-motion.
  */
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (onChange: () => void) => {
+  const query = matchMedia(REDUCE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
 export function AsciiField({ spec, clear = "[data-clear]", className = "ph-field" }: { spec: FieldSpec; clear?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Live preference: toggling reduced motion restarts the effect, which stops the loop and pointer trail.
+  const reduce = useSyncExternalStore(subscribeReduce, () => matchMedia(REDUCE_QUERY).matches, () => false);
 
   useEffect(() => {
     const canvas = ref.current!;
     const g = canvas.getContext("2d")!;
     const host = canvas.parentElement!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce;
     const [cw, ch] = spec.cell ?? [9, 15];
     const ramp = spec.ramp ?? " .:-=+*#%@";
@@ -222,7 +230,7 @@ export function AsciiField({ spec, clear = "[data-clear]", className = "ph-field
       io?.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [spec, clear]);
+  }, [spec, clear, reduce]);
 
   return <canvas ref={ref} aria-hidden className={className} />;
 }

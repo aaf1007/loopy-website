@@ -4,7 +4,7 @@ import { Reveal } from "@/components/reveal";
 const points = [
   {
     title: "No tracking",
-    description: "Your threads and settings stay on your Mac. Your code goes only to the agents you run.",
+    description: "Your threads and settings stay on your computer. Your code goes only to the agents you run.",
   },
   {
     title: "Your own plans",
@@ -18,7 +18,7 @@ const Feature3 = () => (
       <Reveal>
         <SectionHead
           eyebrow="Privacy"
-          title="Your agents. Your Mac. Your subscriptions."
+          title="Your agents. Your computer. Your subscriptions."
           description="Loopy is a window onto the agents you already use, not another service between you and them."
         />
       </Reveal>

@@ -66,7 +66,7 @@ const Features = () => (
             </p>
           </div>
           <div className="border-t border-line bg-surface p-6 md:border-t-0 md:p-10">
-            <AppView view="thread" x={0} y={96} w={700} h={390} />
+            <AppView view="thread" x={0} y={96} w={700} h={390} label="Loopy sidebar listing projects and their threads, with status dots" />
           </div>
         </div>
       </Reveal>
@@ -76,12 +76,12 @@ const Features = () => (
           {
             title: "See who needs you",
             description: "A dot shows which agents are working, done, or waiting on your answer.",
-            visual: <AppView view="approval" x={482} y={196} w={346} h={126} />,
+            visual: <AppView view="approval" x={482} y={196} w={346} h={126} label="A command waiting for approval, with Decline and Approve" />,
           },
           {
             title: "Worktrees that keep your work",
             description: "Give each thread its own Git worktree. Loopy won't delete one that still has unsaved changes.",
-            visual: <AppView view="worktree" x={478} y={504} w={224} h={146} />,
+            visual: <AppView view="worktree" x={478} y={504} w={224} h={146} label="Workspace menu offering the current checkout or a new worktree" />,
           },
           {
             title: "Bring your own agents",

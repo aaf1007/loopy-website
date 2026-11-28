@@ -54,7 +54,7 @@ export function MountainsHero() {
 
       <div className="ph-win ph-rise" style={i(4)}>
         <img className="shot-light" src="/screens/app.png" alt="Loopy running several coding agents across projects" />
-        <img className="shot-dark" src="/screens/app-dark.png" alt="" />
+        <img className="shot-dark" src="/screens/app-dark.png" alt="Loopy running several coding agents across projects" />
       </div>
     </section>
   );

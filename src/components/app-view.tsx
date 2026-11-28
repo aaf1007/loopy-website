@@ -18,6 +18,7 @@ export function AppView({
   y,
   w,
   h,
+  label,
   className,
 }: {
   view: View;
@@ -25,6 +26,7 @@ export function AppView({
   y: number;
   w: number;
   h: number;
+  label: string;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -56,7 +58,8 @@ export function AppView({
   return (
     <div
       ref={box}
-      aria-hidden
+      role="img"
+      aria-label={label}
       className={cn("pointer-events-none relative w-full overflow-hidden rounded-[3px] ring-1 ring-line", className)}
       style={{ aspectRatio: `${w} / ${h}`, opacity: scale ? 1 : 0 }}
     >
