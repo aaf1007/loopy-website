@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { IconArrowUpRight, IconBrandApple, IconBrandGithub, IconBrandWindows, IconDownload } from "@tabler/icons-react";
 import { Terminal } from "lucide-react";
 
-import { Frame, Rule, SectionHead, btnGhost } from "@/components/grid-frame";
-import { Footer2 } from "@/components/footer2";
+import { Frame, SectionHead, btnGhost } from "@/components/grid-frame";
 import { OsDetect } from "@/components/os-detect";
 import { SiteNav } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
@@ -137,8 +136,6 @@ export default async function DownloadPage() {
             </div>
           </Frame>
         </section>
-        <Rule />
-        <Footer2 />
       </main>
     </>
   );

@@ -1,4 +1,5 @@
 export const site = {
+  contactEmail: "antleetcodes@gmail.com",
   github: "https://github.com/aaf1007/loopy",
   download: "/download/arm64",
   downloadIntel: "/download/x64",

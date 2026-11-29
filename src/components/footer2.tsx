@@ -22,6 +22,7 @@ const columns = [
       { name: "GitHub", href: site.github },
       { name: "Report a bug", href: site.issues },
       { name: "MIT license", href: site.license },
+      { name: "Legal", href: "/legal" },
     ],
   },
 ];
