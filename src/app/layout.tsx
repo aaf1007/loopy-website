@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Footer2 } from "@/components/footer2";
+import { Rule } from "@/components/grid-frame";
 import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
@@ -31,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <ScrollProgress />
           {children}
+          <Rule />
+          <Footer2 />
         </ThemeProvider>
       </body>
     </html>

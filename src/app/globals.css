@@ -105,6 +105,7 @@
   --chart-5: #262626;
   --radius: 0.25rem;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
   --sidebar: var(--paper);
   --sidebar-foreground: var(--navy);
   --sidebar-primary: var(--navy);
@@ -170,6 +171,113 @@
   .reveal[data-reveal="armed"] {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+
+/* Press feedback for pressable rows and buttons. Rows set --press-scale to 0.98. */
+.press-feedback {
+  transition:
+    transform 160ms var(--ease-expo),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.press-feedback:active {
+  transform: scale(var(--press-scale, 0.97));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-feedback:active {
+    transform: none;
+  }
+}
+
+/* Legal pages fade in on each navigation (template.tsx). Opacity only, so reduced motion keeps it. */
+.legal-enter {
+  transition: opacity 600ms var(--ease-soft);
+}
+
+@starting-style {
+  .legal-enter {
+    opacity: 0;
+  }
+}
+
+/* Legal index: staggered entrance, and collapsible rows whose content staggers in as each one opens. */
+.legal-item {
+  transition: opacity 1000ms var(--ease-soft), transform 1000ms var(--ease-soft);
+  transition-delay: calc(var(--i, 0) * 160ms);
+}
+
+@starting-style {
+  .legal-item {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.legal-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 800ms var(--ease-soft);
+}
+
+.legal-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+/* Content fades and slides in block by block once the panel starts opening; closes together, no delay. */
+.legal-body > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.legal-panel[data-open="true"] .legal-body > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms var(--ease-soft), transform 600ms var(--ease-soft);
+  transition-delay: 120ms;
+}
+
+.legal-panel[data-open="true"] .legal-body > :nth-child(2) { transition-delay: 300ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(3) { transition-delay: 390ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(4) { transition-delay: 480ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(5) { transition-delay: 570ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(6) { transition-delay: 660ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(7) { transition-delay: 750ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(8) { transition-delay: 840ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(9) { transition-delay: 930ms; }
+.legal-panel[data-open="true"] .legal-body > :nth-child(10) { transition-delay: 1020ms; }
+
+.legal-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.legal-chevron {
+  transition: transform 600ms var(--ease-soft);
+}
+
+button[aria-expanded="true"] > .legal-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .legal-item {
+      transform: none;
+    }
+  }
+
+  .legal-panel,
+  .legal-chevron {
+    transition-duration: 1ms;
+  }
+
+  .legal-body > * {
+    transform: none !important;
+    transition-delay: 0ms !important;
   }
 }
 

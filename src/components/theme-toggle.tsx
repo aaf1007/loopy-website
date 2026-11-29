@@ -13,7 +13,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Toggle light and dark mode"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className={cn(
-        "inline-flex size-[34px] items-center justify-center rounded-[3px] border border-line bg-foreground/5 text-navy-soft transition-colors hover:bg-foreground/10 hover:text-navy",
+        "inline-flex size-[34px] items-center justify-center rounded-[3px] border border-line bg-foreground/5 text-navy-soft press-feedback hover:bg-foreground/10 hover:text-navy active:bg-foreground/15",
         className,
       )}
     >
