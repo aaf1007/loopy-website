@@ -13,7 +13,7 @@ const columns = [
       { name: "Privacy", href: "/#privacy" },
       { name: "FAQ", href: "/#faq" },
       { name: "Download", href: site.downloads },
-      { name: "Releases", href: site.releases },
+      { name: "Updates", href: site.updates },
     ],
   },
   {
