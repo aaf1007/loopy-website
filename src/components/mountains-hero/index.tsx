@@ -12,6 +12,7 @@ const menu = [
   { title: "Features", url: "#features" },
   { title: "Privacy", url: "#privacy" },
   { title: "FAQ", url: "#faq" },
+  { title: "Updates", url: site.updates },
 ];
 
 // Self-contained hero, light and dark: neutral palette, ASCII mountain field, real app screenshot.

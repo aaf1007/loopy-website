@@ -95,7 +95,7 @@ export default async function DownloadPage() {
               actions={
                 <>
                   <Button asChild variant="ghost" className={btnGhost}>
-                    <a href={release?.url ?? site.releases}>
+                    <a href={site.updates}>
                       Release notes
                       <IconArrowUpRight className="size-4" />
                     </a>

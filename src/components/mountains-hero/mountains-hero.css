@@ -21,7 +21,14 @@
 .ph-links { display: flex; gap: 28px; position: absolute; left: 50%; transform: translateX(-50%); }
 .ph-links a { color: var(--ink-2); font-size: 14.5px; text-decoration: none; transition: color 140ms var(--ease); }
 @media (hover: hover) and (pointer: fine) { .ph-links a:hover { color: var(--ink); } }
-@media (max-width: 720px) { .ph-links { display: none; } }
+@media (max-width: 720px) {
+  .ph-links { position: static; transform: none; }
+  .ph-links a[href^="#"] { display: none; }
+}
+@media (max-width: 420px) {
+  .ph-nav { padding: 0 12px; }
+  .ph-beta { display: none; }
+}
 
 .ph-copy { max-width: 62rem; margin: 0 auto; padding: 72px 24px 0; text-align: center; }
 .ph-copy h1 { margin: 0 auto; font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }

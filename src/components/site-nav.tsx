@@ -17,6 +17,7 @@ export const SiteNav = () => (
       <nav className="flex items-center gap-6 text-sm text-navy-soft">
         <Link href="/#features" className="hidden transition-colors hover:text-navy sm:inline">Features</Link>
         <Link href="/#faq" className="hidden transition-colors hover:text-navy sm:inline">FAQ</Link>
+        <Link href={site.updates} className="transition-colors hover:text-navy">Updates</Link>
         <a href={site.github} className="hidden transition-colors hover:text-navy sm:inline">GitHub</a>
         <ThemeToggle />
       </nav>
