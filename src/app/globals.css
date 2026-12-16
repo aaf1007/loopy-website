@@ -168,7 +168,7 @@
     transition: opacity 800ms var(--ease-expo), transform 800ms var(--ease-expo);
     transition-delay: calc(var(--i, 0) * 70ms);
   }
-  .reveal[data-reveal="armed"] {
+  .reveal[data-reveal="armed"]:not(:focus-within) {
     opacity: 0;
     transform: translateY(16px);
   }
@@ -192,92 +192,66 @@
   }
 }
 
-/* Legal pages fade in on each navigation (template.tsx). Opacity only, so reduced motion keeps it. */
-.legal-enter {
-  transition: opacity 600ms var(--ease-soft);
-}
-
-@starting-style {
-  .legal-enter {
-    opacity: 0;
+/* Keep the frame and navigation steady while page content arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter,
+  .page-sequence > * {
+    transition: opacity 200ms ease-out, transform 250ms var(--ease-expo);
   }
-}
 
-/* Legal index: staggered entrance, and collapsible rows whose content staggers in as each one opens. */
-.legal-item {
-  transition: opacity 1000ms var(--ease-soft), transform 1000ms var(--ease-soft);
-  transition-delay: calc(var(--i, 0) * 160ms);
-}
+  .page-sequence > :nth-child(2) { transition-delay: 60ms; }
+  .page-sequence > :nth-child(3) { transition-delay: 110ms; }
+  .page-sequence > :nth-child(n + 4) { transition-delay: 150ms; }
 
-@starting-style {
-  .legal-item {
-    opacity: 0;
-    transform: translateY(32px);
+  @starting-style {
+    .page-enter,
+    .page-sequence > * {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .page-enter:focus-within,
+  .page-sequence > :focus-within,
+  .reveal:focus-within {
+    transition: none;
   }
 }
 
 .legal-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 800ms var(--ease-soft);
 }
 
 .legal-panel[data-open="true"] {
   grid-template-rows: 1fr;
 }
 
-/* Content fades and slides in block by block once the panel starts opening; closes together, no delay. */
-.legal-body > * {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.legal-panel[data-open="true"] .legal-body > * {
-  opacity: 1;
-  transform: none;
-  transition: opacity 600ms var(--ease-soft), transform 600ms var(--ease-soft);
-  transition-delay: 120ms;
-}
-
-.legal-panel[data-open="true"] .legal-body > :nth-child(2) { transition-delay: 300ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(3) { transition-delay: 390ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(4) { transition-delay: 480ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(5) { transition-delay: 570ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(6) { transition-delay: 660ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(7) { transition-delay: 750ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(8) { transition-delay: 840ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(9) { transition-delay: 930ms; }
-.legal-panel[data-open="true"] .legal-body > :nth-child(10) { transition-delay: 1020ms; }
-
 .legal-panel-inner {
   overflow: hidden;
   min-height: 0;
-}
-
-.legal-chevron {
-  transition: transform 600ms var(--ease-soft);
 }
 
 button[aria-expanded="true"] > .legal-chevron {
   transform: rotate(180deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @starting-style {
-    .legal-item {
-      transform: none;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .legal-panel {
+    transition: grid-template-rows 250ms var(--ease-expo);
   }
 
-  .legal-panel,
   .legal-chevron {
-    transition-duration: 1ms;
+    transition: transform 200ms var(--ease-expo);
   }
 
-  .legal-body > * {
-    transform: none !important;
-    transition-delay: 0ms !important;
+  .legal-body {
+    transition: opacity 160ms ease-out, transform 200ms var(--ease-expo);
+  }
+
+  .legal-panel[data-open="false"] .legal-body {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 
@@ -286,4 +260,18 @@ html[data-os="mac"] [data-platform="mac"] .os-badge,
 html[data-os="windows"] [data-platform="windows"] .os-badge,
 html[data-os="linux"] [data-platform="linux"] .os-badge {
   display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer base {
+  :is(a, button, video):focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+    z-index: 1;
+  }
 }

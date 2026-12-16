@@ -29,7 +29,7 @@ export const Rule = () => (
   <div
     aria-hidden
     className={cn(
-      "relative h-3.5 w-full border-y bg-[repeating-linear-gradient(135deg,var(--hatch)_0_1px,transparent_1px_6px)]",
+      "relative h-3.5 w-full overflow-x-clip border-y bg-[repeating-linear-gradient(135deg,var(--hatch)_0_1px,transparent_1px_6px)]",
       LINE,
     )}
   >
@@ -43,7 +43,7 @@ export const Rule = () => (
 );
 
 export const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
+  <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-navy-soft uppercase">
     <LoopyIcon size={14} className="rounded-[3px] opacity-80" />
     {children}
   </p>
@@ -51,11 +51,13 @@ export const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 
 // Eyebrow, title and copy on the left; actions on the right.
 export const SectionHead = ({
+  heading: Heading = "h2",
   eyebrow,
   title,
   description,
   actions,
 }: {
+  heading?: "h1" | "h2";
   eyebrow: string;
   title: string;
   description?: string;
@@ -64,7 +66,7 @@ export const SectionHead = ({
   <div className="flex flex-col gap-8 px-6 py-14 md:flex-row md:items-end md:justify-between md:px-10 md:py-16">
     <div className="max-w-xl">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-5 text-3xl font-semibold tracking-tight text-balance text-navy md:text-4xl">{title}</h2>
+      <Heading className="mt-5 text-3xl font-semibold tracking-tight text-balance text-navy md:text-4xl">{title}</Heading>
       {description && <p className="mt-4 text-lg leading-snug text-navy-soft">{description}</p>}
     </div>
     {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}

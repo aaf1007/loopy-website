@@ -6,6 +6,7 @@ export const site = {
   downloads: "/download",
   downloadWindows: "/download/windows",
   downloadLinux: "/download/linux",
+  preview: "/preview",
   updates: "/updates",
   releases: "https://github.com/aaf1007/loopy/releases",
   issues: "https://github.com/aaf1007/loopy/issues",

@@ -35,21 +35,22 @@ const Footer2 = () => (
       <div className="grid md:grid-cols-[1.6fr_1fr_1fr]">
         <div className="flex flex-col justify-between gap-10 border-b border-line p-6 md:border-r md:border-b-0 md:p-10">
           <div>
-            <Link href="/" aria-label="Loopy home" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-navy">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-navy">
               <LoopyIcon size={26} className="rounded-[7px]" />
               Loopy
               <span className="rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-navy-soft uppercase">Beta</span>
+              <span className="sr-only">home</span>
             </Link>
             <p className="mt-4 max-w-56 text-sm leading-snug text-navy-soft">A workspace for coding agents, free and open source.</p>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <p className="font-mono text-xs text-faint">© 2026 Loopy · Built on open-source T3 Code</p>
+            <p className="font-mono text-xs text-navy-soft">© 2026 Loopy · Built on open-source T3 Code</p>
             <ThemeToggle />
           </div>
         </div>
         {columns.map((col) => (
           <div key={col.title} className="border-b border-line p-6 last:border-b-0 md:border-r md:border-b-0 md:p-10 md:last:border-r-0">
-            <h3 className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">{col.title}</h3>
+            <h3 className="font-mono text-[11px] tracking-[0.14em] text-navy-soft uppercase">{col.title}</h3>
             <ul className="mt-5 space-y-3 text-sm">
               {col.links.map((link) => (
                 <li key={link.name}>

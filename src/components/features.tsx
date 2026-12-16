@@ -50,7 +50,7 @@ const Features = () => (
                 <a href={site.github}>View on GitHub</a>
               </Button>
               <Button asChild className={btnSolid}>
-                <DownloadLink icon short />
+                <DownloadLink icon>Download</DownloadLink>
               </Button>
             </>
           }

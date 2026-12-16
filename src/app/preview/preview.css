@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: no-preference) {
+  .preview-intro > :is(h1, p, div:not([aria-hidden])) {
+    transition: opacity 200ms ease-out, transform 250ms var(--ease-expo);
+  }
+
+  .preview-intro > p {
+    transition-delay: 70ms;
+  }
+
+  .preview-intro > div:not([aria-hidden]) {
+    transition-delay: 140ms;
+  }
+
+  .preview-intro > img {
+    transition: transform 800ms var(--ease-expo) 90ms, opacity 250ms ease-out 90ms;
+    transform-origin: 60% 80%;
+  }
+
+  @starting-style {
+    .preview-intro > :is(h1, p, div:not([aria-hidden])) {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .preview-intro > img {
+      opacity: 0;
+      transform: translate(12px, 12px) rotate(8deg) scale(0.95);
+    }
+  }
+}

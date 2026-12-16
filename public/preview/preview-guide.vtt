@@ -1,0 +1,57 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.226
+Choose Explore Loopy Preview in the command palette.
+
+00:00:02.226 --> 00:00:05.107
+Two agents finished work on separate branches.
+
+00:00:05.107 --> 00:00:07.043
+Expand the agent count under Free shipping.
+
+00:00:07.043 --> 00:00:09.563
+Select Shipping rule in the sidebar.
+Shipping is free at $50.
+
+00:00:09.563 --> 00:00:12.310
+Open Boundary tests to check
+$49.99, $50 and $50.01.
+
+00:00:12.310 --> 00:00:14.497
+Return to the Free shipping coordinator.
+
+00:00:14.497 --> 00:00:18.429
+Reopen a finished thread to review its work.
+
+00:00:18.429 --> 00:00:20.498
+Open Changes to review the shipping rule.
+
+00:00:20.498 --> 00:00:22.511
+Select the pencil beside shipping.ts.
+
+00:00:22.511 --> 00:00:24.416
+Choose File to see the entire sample.
+
+00:00:24.416 --> 00:00:26.923
+Show edit combines the two lines.
+
+00:00:26.923 --> 00:00:29.153
+The edit stays in the sample project.
+
+00:00:29.153 --> 00:00:31.878
+Compare the new rule with the original in Diff.
+
+00:00:31.878 --> 00:00:34.171
+Choose Done to return to review.
+
+00:00:34.171 --> 00:00:37.014
+Design a review loop in Studio.
+
+00:00:37.014 --> 00:00:39.701
+Connect Approve to Implement.
+
+00:00:39.701 --> 00:00:42.387
+Connect Revise to Revise plan.
+
+00:00:42.387 --> 00:00:45.367
+Route revisions back to Review plan.

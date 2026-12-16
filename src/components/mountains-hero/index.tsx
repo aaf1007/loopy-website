@@ -45,11 +45,11 @@ export function MountainsHero() {
           Run Claude Code, Codex and more side by side, across every project. Loopy shows which agents are working, which are done, and which need you.
         </p>
         <div className="ph-cta ph-rise" style={i(2)}>
-          <DownloadLink className="ph-btn ph-btn-solid" />
-          <a className="ph-btn ph-btn-ghost" href={site.github}>View on GitHub</a>
+          <DownloadLink icon className="ph-btn ph-btn-solid gap-2">Download Stable</DownloadLink>
+          <Link className="ph-btn ph-btn-ghost" href={site.preview}>Explore Preview</Link>
         </div>
         <p className="ph-note ph-rise" style={i(3)}>
-          <DownloadNote />
+          <DownloadNote /> · <a href={site.github}>GitHub</a>
         </p>
       </div>
 

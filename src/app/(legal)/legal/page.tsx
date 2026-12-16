@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function LegalPage() {
   return (
     <>
-      <h1 className="legal-item" style={{ "--i": 0 } as React.CSSProperties}>Legal</h1>
+      <h1>Legal</h1>
       <div className="mt-6">
         <LegalAccordion
           items={[
