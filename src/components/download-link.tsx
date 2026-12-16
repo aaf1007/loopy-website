@@ -45,16 +45,16 @@ const target = ({ os, intel }: Detected) =>
 
 // The primary download button for the visitor's system.
 export function DownloadLink({
-  short,
+  children,
   icon,
   className,
   ...props
-}: { short?: boolean; icon?: boolean } & React.ComponentProps<"a">) {
+}: { icon?: boolean } & React.ComponentProps<"a">) {
   const t = target(useOs());
   return (
     <a {...props} href={t.href} className={className}>
       {icon && <t.Icon className="size-4" />}
-      {short ? "Download" : `Download for ${t.name}`}
+      {children ?? `Download for ${t.name}`}
     </a>
   );
 }

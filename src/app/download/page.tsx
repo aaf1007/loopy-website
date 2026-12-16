@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { IconArrowUpRight, IconBrandApple, IconBrandGithub, IconBrandWindows, IconDownload } from "@tabler/icons-react";
+import { IconArrowUpRight, IconBrandApple, IconBrandGithub, IconBrandWindows } from "@tabler/icons-react";
+import Image from "next/image";
+import Link from "next/link";
 import { Terminal } from "lucide-react";
 
-import { Frame, SectionHead, btnGhost } from "@/components/grid-frame";
+import { DownloadRow } from "@/components/download-row";
+import { Eyebrow, Frame } from "@/components/grid-frame";
+import { PreviewDownloads } from "@/components/preview-downloads";
 import { OsDetect } from "@/components/os-detect";
 import { SiteNav } from "@/components/site-nav";
-import { Button } from "@/components/ui/button";
-import { type Release, formatSize, getLatestRelease } from "@/lib/releases";
+import { getLatestRelease, getPreviewRelease } from "@/lib/releases";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -54,70 +57,56 @@ const platforms: Platform[] = [
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-const Row = ({ build, release, primary }: { build: Build; release: Release | null; primary: boolean }) => {
-  const asset = release?.assets.find((a) => build.match(a.name));
-  const content = (
-    <>
-      <span className="flex min-w-0 items-baseline gap-2">
-        <span className="font-medium">{build.label}</span>
-        <span className="font-mono text-xs opacity-60">{build.kind}</span>
-      </span>
-      <span className="flex shrink-0 items-center gap-2 text-xs opacity-70">
-        {asset ? formatSize(asset.size) : null}
-        <IconDownload className="size-4" />
-      </span>
-    </>
-  );
-  const base = "flex h-11 items-center justify-between gap-3 rounded-[3px] border px-3.5 text-sm transition-colors";
-  const style = primary
-    ? "border-white/20 bg-black text-white hover:bg-[#262626]"
-    : "border-line bg-foreground/5 text-navy hover:bg-foreground/10";
-  return (
-    <a href={asset?.url ?? release?.url ?? site.releases} className={`${base} ${style}`}>
-      {content}
-    </a>
-  );
-};
-
 export default async function DownloadPage() {
-  const release = await getLatestRelease();
+  const [release, preview] = await Promise.all([getLatestRelease(), getPreviewRelease()]);
   return (
     <>
       <OsDetect />
       <SiteNav />
       <main className="flex-1">
-        <section>
+        <section id="stable">
           <Frame>
-            <SectionHead
-              eyebrow={release ? `${release.tag} · ${formatDate(release.publishedAt)}` : "Download"}
-              title="Download Loopy"
-              description="Free and open source, for macOS, Windows and Linux. Loopy is in beta, so expect rough edges and quick updates."
-              actions={
-                <>
-                  <Button asChild variant="ghost" className={btnGhost}>
-                    <a href={site.updates}>
-                      Release notes
-                      <IconArrowUpRight className="size-4" />
-                    </a>
-                  </Button>
-                  <Button asChild variant="ghost" className={btnGhost}>
-                    <a href={site.github}>
-                      <IconBrandGithub className="size-4" />
-                      GitHub
-                    </a>
-                  </Button>
-                </>
-              }
-            />
-            <div className="grid border-t border-line md:grid-cols-3">
+            <header className="page-sequence grid items-center gap-6 p-6 md:grid-cols-[1fr_minmax(18rem,22rem)] md:gap-10 md:px-10 md:py-12">
+              <div>
+                <Eyebrow>{release ? `Stable · ${release.tag} · ${formatDate(release.publishedAt)}` : "Stable"}</Eyebrow>
+                <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Download Loopy</h1>
+                <p className="mt-3 text-navy-soft">Free and open source for macOS, Windows and Linux.</p>
+                <div className="mt-4 flex gap-5 text-sm font-medium">
+                  <Link href={site.updates} className="inline-flex items-center gap-1 hover:underline">
+                    Release notes <IconArrowUpRight className="size-4" />
+                  </Link>
+                  <a href={site.github} className="inline-flex items-center gap-1.5 hover:underline">
+                    <IconBrandGithub className="size-4" /> GitHub
+                  </a>
+                </div>
+              </div>
+              <div id={preview ? undefined : "preview"} className="rounded-md border border-orange-500/30 bg-orange-500/5">
+                <Link href={site.preview} className="group flex items-center gap-4 rounded-md p-4 transition-colors hover:bg-orange-500/10">
+                  <Image src="/brand/mascot.webp" width={82} height={56} loading="eager" unoptimized className="w-16 shrink-0 lg:w-20" alt="" />
+                  <span>
+                    <span className="block text-lg font-semibold tracking-tight">Loopy Preview</span>
+                    <span className="mt-1 block text-sm text-navy-soft">See what’s coming to Mac.</span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium group-hover:underline">
+                      Explore Preview <IconArrowUpRight className="size-4" />
+                    </span>
+                  </span>
+                </Link>
+                <div className="border-t border-orange-500/20 px-4 py-3 text-sm text-navy-soft">
+                  {preview ? (
+                    <a href="#preview" className="font-medium text-navy underline underline-offset-4">Get Preview for Mac ↓</a>
+                  ) : "Preview download currently unavailable"}
+                </div>
+              </div>
+            </header>
+            <div className="page-sequence grid border-t border-line md:grid-cols-3">
               {platforms.map((platform) => (
                 <div
                   key={platform.id}
                   data-platform={platform.id}
-                  className="flex flex-col gap-6 border-b border-line p-6 last:border-b-0 md:border-r md:border-b-0 md:p-10 md:last:border-r-0"
+                  className="flex flex-col gap-6 border-b border-line p-6 last:border-b-0 md:border-r md:border-b-0 md:px-4 md:py-10 lg:px-10 md:last:border-r-0"
                 >
                   <div>
-                    <div className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-navy">
+                    <div className="flex flex-wrap items-center gap-2.5 text-lg font-semibold tracking-tight text-navy">
                       {platform.icon}
                       {platform.name}
                       <span className="os-badge hidden rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-navy-soft uppercase">
@@ -128,12 +117,31 @@ export default async function DownloadPage() {
                   </div>
                   <div className="flex flex-col gap-2">
                     {platform.builds.map((build, i) => (
-                      <Row key={`${build.label}${build.kind}`} build={build} release={release} primary={i === 0} />
+                      <DownloadRow
+                        key={`${build.label}${build.kind}`}
+                        label={build.label}
+                        kind={build.kind}
+                        asset={release?.assets.find((asset) => build.match(asset.name))}
+                        fallback={release?.url ?? site.releases}
+                        primary={i === 0}
+                      />
                     ))}
                   </div>
                 </div>
               ))}
             </div>
+            {preview && (
+              <section id="preview" className="page-enter grid items-center gap-6 border-t border-line p-6 md:grid-cols-3 md:gap-10 md:p-10">
+                <div className="md:col-span-2">
+                  <h2 className="text-lg font-semibold tracking-tight">Loopy Preview for macOS</h2>
+                  <p className="mt-2 text-sm text-navy-soft">On first launch, start fresh or import project paths and preferences from Stable. Replay the interactive tour from Settings → About → Start tour.</p>
+                  <Link className="mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline" href={`${site.preview}#install`}>
+                    Installation guide <IconArrowUpRight className="size-4" />
+                  </Link>
+                </div>
+                <PreviewDownloads release={preview} />
+              </section>
+            )}
           </Frame>
         </section>
       </main>

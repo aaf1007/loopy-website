@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Open Loopy in the VS Code sidebar.
+Choose Enter pairing code.
+
+00:00:03.000 --> 00:00:06.500
+Paste the code from Sharing & access
+in the regular Loopy desktop app.
+
+00:00:06.500 --> 00:00:08.900
+Loopy matches the project folder to its checkout.
+
+00:00:08.900 --> 00:00:13.200
+Start a new thread and choose a provider and model.
+
+00:00:13.200 --> 00:00:16.700
+Use the paperclip to attach the whole file.
+
+00:00:16.700 --> 00:00:19.400
+Remove the attachment with the × button.
+
+00:00:19.400 --> 00:00:22.000
+Select the shipping function.
+
+00:00:22.000 --> 00:00:25.000
+Use Send to Loopy or your assigned shortcut
+to attach just the selection.
+
+00:00:25.000 --> 00:00:27.900
+Check the line range in the draft.
+
+00:00:27.900 --> 00:00:33.000
+Ask for free shipping over $50.
+Press Enter to send the prompt and code.
+
+00:00:33.000 --> 00:00:37.900
+Confirm that orders of exactly $50 qualify too.
+
+00:00:37.900 --> 00:00:41.000
+Review the proposed edit and approve it once.
+
+00:00:41.000 --> 00:00:44.300
+The file updates beside the conversation.
+
+00:00:44.300 --> 00:00:47.000
+Expand the checkpoint below the reply.
+
+00:00:47.000 --> 00:00:49.500
+Select shipping.ts to open the diff.
+
+00:00:49.500 --> 00:00:53.500
+Compare the two snapshots.
+The new rule returns zero at $50 and above.
+
+00:00:53.500 --> 00:00:57.100
+Hide the sidebar to expand the diff.
+
+00:00:57.100 --> 00:01:02.500
+Reopen Loopy and ask about the boundary cases.
+
+00:01:02.500 --> 00:01:05.300
+Choose Stop to interrupt the turn.
+
+00:01:05.300 --> 00:01:09.700
+Select the file link in the reply
+to return to the editable file.

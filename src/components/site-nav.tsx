@@ -9,10 +9,11 @@ import { site } from "@/lib/site";
 export const SiteNav = () => (
   <header className="border-b border-line">
     <Frame className="flex h-16 items-center justify-between px-6">
-      <Link href="/" aria-label="Loopy home" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-navy">
+      <Link href="/" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-navy">
         <LoopyIcon size={26} className="rounded-[7px]" />
         Loopy
         <span className="rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-navy-soft uppercase">Beta</span>
+        <span className="sr-only">home</span>
       </Link>
       <nav className="flex items-center gap-6 text-sm text-navy-soft">
         <Link href="/#features" className="hidden transition-colors hover:text-navy sm:inline">Features</Link>

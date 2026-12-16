@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowUpRight, IconDownload } from "@tabler/icons-react";
 
-import { Frame, SectionHead, btnSolid } from "@/components/grid-frame";
+import { Frame, SectionHead, btnGhost, btnSolid } from "@/components/grid-frame";
 import { SiteNav } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
 import { getRecentReleases } from "@/lib/releases";
@@ -14,6 +14,14 @@ export const metadata: Metadata = {
 };
 
 const highlights: Record<string, { title: string; changes: string[] }> = {
+  "v0.3.0": {
+    title: "Edit files right in the diff",
+    changes: [
+      "Select the pencil in Changes, switch to File for context, then return to Diff to review your saved edit.",
+      "Open Work from a project to see which threads need your attention.",
+      "Check Loopy from the macOS menu bar.",
+    ],
+  },
   "v0.2.1": {
     title: "A guided tour of your workspace",
     changes: [
@@ -62,14 +70,20 @@ export default async function UpdatesPage() {
     <>
       <SiteNav />
       <main className="flex-1">
-        <Frame>
+        <Frame className="page-sequence">
           <SectionHead
+            heading="h1"
             eyebrow="Release notes"
             title="What’s new in Loopy"
             actions={
-              <Button asChild className={btnSolid}>
-                <Link href={site.downloads}><IconDownload className="size-4" />Download Loopy</Link>
-              </Button>
+              <>
+                <Button asChild className={`${btnSolid} dark:bg-white dark:text-black dark:hover:bg-neutral-200`}>
+                  <Link href={site.downloads}><IconDownload className="size-4" />Download Stable</Link>
+                </Button>
+                <Button asChild variant="ghost" className={btnGhost}>
+                  <Link href={site.preview}>Explore Preview <IconArrowUpRight className="size-4" /></Link>
+                </Button>
+              </>
             }
           />
           {releases?.map((release, index) => {
@@ -96,7 +110,7 @@ export default async function UpdatesPage() {
                       {changes.map((change, i) => <li key={i}>{change}</li>)}
                     </ul>
                   )}
-                  <a href={release.html_url} className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-navy hover:underline">
+                  <a href={release.html_url} className="mt-5 inline-flex transition-colors hover:text-navy-soft items-center gap-1 text-sm font-medium text-navy hover:underline">
                     Full release notes <IconArrowUpRight className="size-4" />
                   </a>
                 </div>

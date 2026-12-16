@@ -37,7 +37,9 @@
 
 .ph-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
 .ph-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 3px; border: 1px solid transparent; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease); }
-.ph-btn:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-btn:active { transform: scale(0.97); }
+}
 .ph-btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
 .ph-btn-solid { background: #000; border-color: rgba(255, 255, 255, 0.22); color: #fff; }
 .ph-btn-ghost { background: color-mix(in srgb, var(--ink) 5%, transparent); border-color: var(--line); color: var(--ink); backdrop-filter: blur(8px); }
@@ -59,5 +61,17 @@
   .ph-rise { animation: ph-rise 900ms var(--ease) both; animation-delay: calc(240ms + var(--i, 0) * 90ms); }
 }
 
-.ph-copy .ph-note { margin-top: 14px; font-size: 13px; color: #737373; }
+.ph-copy .ph-note { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
 .ph-copy .ph-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 400px) {
+  .ph-cta .ph-btn { flex: 1 1 100%; max-width: 20rem; }
+}
+
+.dark .ph-cta .ph-btn-solid { background: var(--ink); color: var(--bg); }
+
+.ph-copy .ph-note {
+  width: fit-content;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+}

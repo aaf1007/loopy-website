@@ -10,10 +10,10 @@ export function LegalAccordion({ items }: { items: LegalItem[] }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <ul className="divide-y divide-line rounded-[3px] border border-line">
-      {items.map((item, i) => {
+      {items.map((item) => {
         const isOpen = open === item.id;
         return (
-          <li key={item.id} className="legal-item" style={{ "--i": i + 1 } as React.CSSProperties}>
+          <li key={item.id}>
             <h2 className="!text-base !font-medium">
               <button
                 type="button"

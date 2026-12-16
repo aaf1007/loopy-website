@@ -34,7 +34,7 @@ export function ScrollProgress() {
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5">
       <div
         ref={fill}
-        className="h-full w-full origin-left bg-foreground transition-transform duration-75 ease-linear"
+        className="h-full w-full origin-left bg-foreground transition-transform duration-75 ease-linear motion-reduce:transition-none"
         style={{ transform: "scaleX(0)" }}
       />
     </div>
