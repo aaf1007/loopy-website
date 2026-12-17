@@ -86,3 +86,21 @@ test("Stable uses latest and excludes Preview assets, tags and prereleases from 
   );
   assert.deepEqual(await getRecentReleases(), [stable]);
 });
+
+test("finds Stable updates behind a page of numbered Preview releases", async (t) => {
+  const endpoint = "https://api.github.com/repos/aaf1007/loopy/releases?per_page=100";
+  const nextPage = `${endpoint}&page=2`;
+  const numberedPreviews = Array.from({ length: 100 }, (_, index) => ({
+    ...preview,
+    tag_name: `0.1.11-preview.20261216.${100 - index}`,
+  }));
+  const stable = { ...preview, tag_name: "v0.3.0", prerelease: false };
+
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url === nextPage) return Response.json([stable]);
+    assert.equal(url, `${endpoint}&page=1`);
+    return Response.json(numberedPreviews, { headers: { Link: `<${nextPage}>; rel="next"` } });
+  });
+
+  assert.deepEqual(await getRecentReleases(), [stable]);
+});

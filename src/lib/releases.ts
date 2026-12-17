@@ -72,16 +72,22 @@ type PublishedRelease = {
 
 export async function getRecentReleases(): Promise<PublishedRelease[] | null> {
   try {
-    const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`, {
-      headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 600 },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return null;
-    const releases: PublishedRelease[] = await response.json();
-    return releases
-      .filter((release) => !release.draft && !release.prerelease && release.tag_name !== "preview")
-      .sort((a, b) => b.published_at.localeCompare(a.published_at));
+    const stableReleases: PublishedRelease[] = [];
+    const limit = 20;
+    for (let page = 1; stableReleases.length < limit; page += 1) {
+      const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, {
+        headers: { Accept: "application/vnd.github+json" },
+        next: { revalidate: 600 },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return null;
+      const releases: PublishedRelease[] = await response.json();
+      stableReleases.push(
+        ...releases.filter((release) => !release.draft && !release.prerelease && release.tag_name !== "preview"),
+      );
+      if (!response.headers.get("link")?.includes('rel="next"')) break;
+    }
+    return stableReleases.sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, limit);
   } catch {
     return null;
   }
