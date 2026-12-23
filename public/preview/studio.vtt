@@ -1,18 +1,21 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.700
-Link the project’s AGENTS.md to Draft plan.
+00:00:00.000 --> 00:00:03.500
+Add an agent and name it Draft plan.
 
-00:00:02.700 --> 00:00:05.100
+00:00:03.500 --> 00:00:07.500
+Tell it what to check, then move it above Review plan.
+
+00:00:07.500 --> 00:00:08.900
 Connect the draft to Review plan.
 
-00:00:05.100 --> 00:00:07.700
+00:00:08.900 --> 00:00:12.600
 Approval leads to implementation.
-Revisions go back to the author.
+Revisions go to Revise plan.
 
-00:00:07.700 --> 00:00:10.500
+00:00:12.600 --> 00:00:14.800
 Route the revised plan back for review.
 
-00:00:10.500 --> 00:00:14.000
-Saving keeps the design in Studio.
-Choose Run workflow to start it.
+00:00:14.800 --> 00:00:19.100
+Save and name the workflow.
+Running it needs Workflows turned on in Labs.

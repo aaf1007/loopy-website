@@ -4,7 +4,7 @@ import { Reveal } from "@/components/reveal";
 const points = [
   {
     title: "No tracking",
-    description: "Your threads and settings stay on your computer. Your code goes only to the agents you run.",
+    description: "Your threads and settings stay on your computer. Your code goes only to agents and services you choose.",
   },
   {
     title: "Your own plans",

@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
  * Captures Retina screenshots of the REAL packaged Loopy desktop app (Electron window, native
- * traffic lights included), in the Loopy theme with dither off, light and dark.
+ * traffic lights included), in the Loopy theme, light and dark.
  *
- * Isolation: the app is launched with a throwaway HOME, so it has its own data dir, its own
- * server port and its own single-instance lock. Your live Loopy session is never touched or
- * captured; only seeded demo projects appear.
+ * Isolation: the app is launched with a throwaway HOME and a clean environment, so it has its own
+ * data dir, its own server port and its own single-instance lock. Your live Loopy session is never
+ * touched or captured; only seeded demo projects appear.
  *
  * Needs: Node.js 22.16 or later (node:sqlite), macOS, /Applications/Loopy.app (or "Loopy (Beta).app"), Screen Recording permission
- * for the terminal. Output:
+ * for the terminal. Set LOOPY_CAPTURE_APP to the path of another build, such as a release candidate. Output:
  *   public/screens/app[-dark].png        native-window screenshots (hero)
- *   public/mock/{thread,approval,worktree}-{light,dark}.html + app.css + assets/
+ *   public/mock/{thread,approval,worktree,profiles,bots,workflow}-{light,dark}.html + app.css + assets/
  *     static snapshots of the real app UI (its own markup and stylesheet), shown in iframes
  */
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
@@ -102,15 +102,15 @@ function isoAgo(minutesAgo) {
 
 function seedDatabase(dbPath, workspaces) {
   const db = new DatabaseSync(dbPath, { timeout: 15_000 });
-  const claudeModel = { instanceId: "claudeAgent", model: "claude-sonnet-4-6" };
-  const codexModel = { instanceId: "codex", model: "gpt-5.4" };
-  const opusModel = { instanceId: "claudeAgent", model: "claude-opus-4-6" };
+  const claudeModel = { instanceId: "claudeAgent", model: "claude-sonnet-5-5" };
+  const codexModel = { instanceId: "codex", model: "gpt-6-astra" };
+  const opusModel = { instanceId: "claudeAgent", model: "claude-opus-5-5" };
 
   const projects = [
     {
-      id: "proj-loopy-site",
-      title: "loopy-site",
-      workspaceRoot: workspaces.loopySite,
+      id: "proj-storefront",
+      title: "storefront",
+      workspaceRoot: workspaces.storefront,
       modelSelection: claudeModel,
       createdAt: isoAgo(60 * 24 * 12),
       updatedAt: isoAgo(1),
@@ -144,7 +144,7 @@ function seedDatabase(dbPath, workspaces) {
   const threads = [
     {
       id: "thr-clamp-math",
-      projectId: "proj-loopy-site",
+      projectId: "proj-storefront",
       title: "Add ASCII mountains to the hero",
       providerInstanceId: "claudeAgent",
       modelSelection: claudeModel,
@@ -178,8 +178,42 @@ function seedDatabase(dbPath, workspaces) {
       runDurationMs: 12_400,
     },
     {
+      id: "thr-canvas",
+      parentId: "thr-clamp-math",
+      projectId: "proj-storefront",
+      title: "Draw the canvas",
+      providerInstanceId: "claudeAgent",
+      modelSelection: claudeModel,
+      runtimeMode: "full-access",
+      interactionMode: "default",
+      branch: "feat/mountains-canvas",
+      worktreePath: workspaces.canvasWorktree,
+      minutesAgo: 3,
+      status: "completed",
+      userText: "Draw the ASCII mountain field on a canvas that pauses off-screen.",
+      assistantText: "The canvas draws the field and pauses when it leaves the viewport.",
+      runDurationMs: 9_300,
+    },
+    {
+      id: "thr-fallback",
+      parentId: "thr-clamp-math",
+      projectId: "proj-storefront",
+      title: "Add a static fallback",
+      providerInstanceId: "codex",
+      modelSelection: codexModel,
+      runtimeMode: "full-access",
+      interactionMode: "default",
+      branch: "feat/mountains-fallback",
+      worktreePath: workspaces.fallbackWorktree,
+      minutesAgo: 2,
+      status: "completed",
+      userText: "Render a static first frame before the canvas hydrates.",
+      assistantText: "The first frame now renders on the server, so there is no flash.",
+      runDurationMs: 7_700,
+    },
+    {
       id: "thr-hero-perf",
-      projectId: "proj-loopy-site",
+      projectId: "proj-storefront",
       title: "Make the hero screenshot load faster",
       providerInstanceId: "claudeAgent",
       modelSelection: claudeModel,
@@ -282,6 +316,7 @@ function seedDatabase(dbPath, workspaces) {
       DELETE FROM orchestration_v2_projection_runtime_requests;
       DELETE FROM orchestration_v2_projection_nodes;
       DELETE FROM orchestration_v2_projection_runs;
+      DELETE FROM orchestration_v2_projection_subagents;
       DELETE FROM orchestration_v2_projection_threads;
     `);
 
@@ -345,6 +380,14 @@ function seedDatabase(dbPath, workspaces) {
       VALUES (?, ?, ?)
     `);
 
+    // The sidebar counts a thread's agents from this table, not from the child threads.
+    const insertSubagent = db.prepare(`
+      INSERT INTO orchestration_v2_projection_subagents (
+        subagent_id, thread_id, run_id, parent_node_id, provider, driver, provider_instance_id,
+        child_thread_id, origin, status, started_at, completed_at, updated_at, payload_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'app_owned', 'completed', ?, ?, ?, ?)
+    `);
+
     const insertReq = db.prepare(`
       INSERT INTO orchestration_v2_projection_runtime_requests (
         runtime_request_id, thread_id, node_id, provider_turn_id,
@@ -364,8 +407,8 @@ function seedDatabase(dbPath, workspaces) {
       const completedAt = isWaiting ? null : updatedAt;
 
       const threadPayload = {
-        createdBy: "user",
-        creationSource: "web",
+        createdBy: t.parentId ? "agent" : "user",
+        creationSource: t.parentId ? "mcp" : "web",
         id: t.id,
         projectId: t.projectId,
         title: t.title,
@@ -380,9 +423,9 @@ function seedDatabase(dbPath, workspaces) {
         branchPullRequest: null,
         activeProviderThreadId: null,
         lineage: {
-          parentThreadId: null,
-          relationshipToParent: null,
-          rootThreadId: t.id,
+          parentThreadId: t.parentId ?? null,
+          relationshipToParent: t.parentId ? "subagent" : null,
+          rootThreadId: t.parentId ?? t.id,
         },
         forkedFrom: null,
         createdAt,
@@ -466,6 +509,44 @@ function seedDatabase(dbPath, workspaces) {
         completedAt,
         JSON.stringify(rootNodePayload),
       );
+
+      if (t.parentId) {
+        const subagent = {
+          id: `node-agent-${t.id}`,
+          threadId: t.parentId,
+          runId: `run-${t.parentId}`,
+          parentNodeId: `node-root-${t.parentId}`,
+          origin: "app_owned",
+          createdBy: "agent",
+          driver: t.providerInstanceId,
+          providerInstanceId: t.providerInstanceId,
+          providerThreadId: null,
+          childThreadId: t.id,
+          nativeTaskRef: null,
+          prompt: t.userText,
+          title: t.title,
+          model: t.modelSelection.model,
+          status: "completed",
+          result: t.assistantText,
+          startedAt,
+          completedAt,
+          updatedAt,
+        };
+        insertSubagent.run(
+          subagent.id,
+          subagent.threadId,
+          subagent.runId,
+          subagent.parentNodeId,
+          t.providerInstanceId,
+          t.providerInstanceId,
+          t.providerInstanceId,
+          t.id,
+          startedAt,
+          completedAt,
+          updatedAt,
+          JSON.stringify(subagent),
+        );
+      }
 
       // User message + item
       const userMsgPayload = {
@@ -799,11 +880,14 @@ function seedDatabase(dbPath, workspaces) {
 }
 
 
-const APPS = ["/Applications/Loopy.app", "/Applications/Loopy (Beta).app"];
+const APPS = process.env.LOOPY_CAPTURE_APP
+  ? [process.env.LOOPY_CAPTURE_APP]
+  : ["/Applications/Loopy.app", "/Applications/Loopy (Beta).app"];
 const WIDTH = 1440;
 const HEIGHT = 900;
 // A free port per run, so we can only ever attach to the instance we started.
 let cdpPort = 0;
+let appPid = 0;
 const getFreePort = () =>
   new Promise((resolve, reject) => {
     const server = net.createServer();
@@ -821,7 +905,7 @@ function resolveApp() {
     const bin = path.join(app, "Contents", "MacOS", name);
     if (fs.existsSync(bin)) return { bin, label: path.basename(app) };
   }
-  throw new Error("Install Loopy.app (or Loopy (Beta).app) in /Applications first.");
+  throw new Error(`No Loopy app found at ${APPS.join(" or ")}.`);
 }
 
 // CGWindowList needs Swift; compile a tiny helper once.
@@ -883,15 +967,49 @@ app.run()
 
 function launchApp(app, home) {
   const child = spawn(app.bin, [`--remote-debugging-port=${cdpPort}`, "--use-mock-keychain"], {
+    cwd: home,
+    // Pass nothing else through. A terminal inside Loopy sets T3CODE_HOME, which would open your real data.
     env: {
-      ...process.env,
+      PATH: "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin",
+      TMPDIR: process.env.TMPDIR,
+      LANG: "en_US.UTF-8",
+      SHELL: "/bin/zsh",
       HOME: home,
+      T3CODE_ENVIRONMENT_LABEL: "MacBook",
       T3CODE_DISABLE_AUTO_UPDATE: "true",
       T3CODE_TELEMETRY_ENABLED: "false",
     },
     stdio: "ignore",
   });
+  appPid = child.pid;
   return child;
+}
+
+// Stop before seeding if the app opened anything in your real Loopy data.
+function assertIsolated() {
+  const real = os.homedir();
+  const processes = execFileSync("ps", ["-axo", "pid=,ppid="], { encoding: "utf8" })
+    .trim()
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/).map(Number));
+  const pids = new Set([appPid]);
+  for (let size = 0; size !== pids.size; ) {
+    size = pids.size;
+    for (const [pid, parent] of processes) if (pids.has(parent)) pids.add(pid);
+  }
+  // lsof exits 1 when a short-lived child is already gone, but still lists the rest.
+  const { stdout: open } = spawnSync("lsof", ["-Fn", "-p", [...pids].join(",")], { encoding: "utf8" });
+  if (!open?.includes(`p${appPid}\n`)) throw new Error("Could not check which files Loopy has open.");
+  const leaks = open
+    .split("\n")
+    .map((line) => line.slice(1))
+    .filter((file) =>
+      [".loopy", ".t3", "Library/Application Support/loopy", ".claude", ".codex"].some((dir) =>
+        file.startsWith(path.join(real, dir)),
+      ),
+    );
+  if (leaks.length) throw new Error(`Loopy opened real data:\n${leaks.join("\n")}`);
+  console.log(`Isolated: ${pids.size} processes, none using your Loopy data.`);
 }
 
 async function connect() {
@@ -927,6 +1045,18 @@ async function setScheme(page, scheme) {
   await sleep(600);
 }
 
+// Refuse to save anything that names this machine, its user or a home folder.
+const ownNames = [os.userInfo().username, os.hostname().replace(/\.local$/, "")];
+try {
+  ownNames.push(execFileSync("scutil", ["--get", "ComputerName"], { encoding: "utf8" }).trim());
+  ownNames.push(...execFileSync("id", ["-F"], { encoding: "utf8" }).trim().split(/\s+/));
+} catch {}
+function assertPrivate(text) {
+  const lower = text.toLowerCase();
+  if (/\/users\/|\/var\/folders\//.test(lower) || ownNames.some((name) => name && lower.includes(name.toLowerCase())))
+    throw new Error("A personal name or local path is visible; refusing to capture.");
+}
+
 // Hide anything that would leak this machine's name or clutter the shot: provider error banners
 // (the throwaway home has no agent logins) and the right-hand details panel.
 async function cleanUi(page) {
@@ -941,18 +1071,15 @@ async function cleanUi(page) {
     await page.getByRole("button", { name: "Toggle right panel" }).first().click();
   }
   await sleep(500);
-  const text = await page.evaluate(() => document.body.innerText);
-  if (/anton|florendo/i.test(text)) throw new Error("A personal name is visible in the window; refusing to capture.");
+  assertPrivate(await page.evaluate(() => document.body.innerText));
 }
 
 async function applyAppearance(page, { translucent }) {
   await page.evaluate(() => {
     location.hash = "#/settings/appearance";
   });
-  const dither = page.getByRole("switch", { name: "Dither", exact: true });
-  await dither.waitFor({ timeout: 15_000 });
-  if ((await dither.getAttribute("aria-checked")) === "true") await dither.click();
   const sidebar = page.getByRole("switch", { name: "Translucent sidebar", exact: true });
+  await sidebar.waitFor({ timeout: 15_000 });
   if (((await sidebar.getAttribute("aria-checked")) === "true") !== translucent) await sidebar.click();
   await sleep(400);
   if (translucent) {
@@ -974,6 +1101,14 @@ async function openThread(page, title, waitFor) {
   await sleep(700);
 }
 
+// The hero thread, with its two worktree agents listed under it.
+async function openMountains(page) {
+  await openThread(page, "Add ASCII mountains to the hero", "Static first frame renders before hydration");
+  const agent = page.getByText("Draw the canvas", { exact: true }).first();
+  if (!(await agent.isVisible())) await page.getByRole("button", { name: /^2 (agents|done)/ }).first().click();
+  await agent.waitFor();
+}
+
 async function grab(winTool, pid, page, outPath) {
   await page.bringToFront();
   await page.mouse.move(WIDTH - 4, HEIGHT - 4); // park the pointer so no hover state shows
@@ -981,7 +1116,14 @@ async function grab(winTool, pid, page, outPath) {
   const id = execFileSync(winTool, [String(pid)], { encoding: "utf8" }).trim();
   if (!id || id === "0") throw new Error("Could not find the Loopy window. Is it on screen?");
   // -o: no drop shadow, -x: no sound. Captures only this window, at native Retina scale.
-  execFileSync("screencapture", ["-x", "-o", "-l", id, outPath]);
+  const { status } = spawnSync("screencapture", ["-x", "-o", "-l", id, outPath], { stdio: "ignore" });
+  if (status === 0) return;
+  // The app's own view of the window: the same pixels, without the macOS buttons or see-through sidebar.
+  console.warn("No Screen Recording permission: saving the window's contents without the macOS buttons.");
+  await applyAppearance(page, { translucent: false });
+  await openMountains(page);
+  await cleanUi(page);
+  await page.screenshot({ path: outPath });
 }
 
 // Serialise the live UI into a static, script-free HTML page that links one shared stylesheet.
@@ -995,6 +1137,12 @@ async function snapshotUi(page) {
       } catch {}
     }
     const root = document.documentElement.cloneNode(true);
+    // Typed text lives in properties, which a clone's markup leaves out.
+    const fields = root.querySelectorAll("input, textarea");
+    document.querySelectorAll("input, textarea").forEach((field, i) => {
+      if (field.localName === "textarea") fields[i].textContent = field.value;
+      else fields[i].setAttribute("value", field.value);
+    });
     root.querySelectorAll("script, link, style, noscript, meta[http-equiv]").forEach((n) => n.remove());
     root.querySelectorAll("a[href]").forEach((n) => n.removeAttribute("href"));
     root.querySelectorAll("[autofocus]").forEach((n) => n.removeAttribute("autofocus"));
@@ -1008,9 +1156,9 @@ async function snapshotUi(page) {
   });
 }
 
-// Copy the app's bundled fonts next to the stylesheet and point the CSS at them.
-async function localiseFonts(page, css) {
-  const urls = [...new Set([...css.matchAll(/url\("?(\/assets\/[^")]+\.woff2)"?\)/g)].map((m) => m[1]))];
+// Copy the bundled fonts and images that `text` uses into public/mock/assets and point `text` at them.
+async function localiseAssets(page, text) {
+  const urls = new Set(text.match(/(?<=["'(]|&quot;)\/assets\/[^"')?#]+\.(?:woff2|webp|png|svg)/g));
   const assetsDir = path.join(MOCK_DIR, "assets");
   fs.mkdirSync(assetsDir, { recursive: true });
   for (const url of urls) {
@@ -1020,18 +1168,22 @@ async function localiseFonts(page, css) {
       for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
       return btoa(bin);
     }, url);
-    fs.writeFileSync(path.join(assetsDir, path.basename(url)), Buffer.from(base64, "base64"));
-    css = css.split(url).join(`assets/${path.basename(url)}`);
+    const file = path.join(assetsDir, path.basename(url));
+    fs.writeFileSync(file, Buffer.from(base64, "base64"));
+    // Avatar sheets ship far larger than the 44px they are shown at.
+    if (file.endsWith(".png")) execFileSync("sips", ["-Z", "400", file], { stdio: "ignore" });
+    text = text.split(url).join(`assets/${path.basename(url)}`);
   }
-  return css;
+  return text;
 }
 
-function writeMock(name, { html }) {
+function writeMock(name, html) {
+  assertPrivate(html);
   const page =
     "<!doctype html>" +
     html.replace(
       "</head>",
-      '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"><style>html,body{overflow:hidden!important;pointer-events:none!important;user-select:none!important}</style></head>',
+      '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"><style>html,body{overflow:hidden!important;pointer-events:none!important;user-select:none!important}*{content-visibility:visible!important}</style></head>',
     );
   fs.writeFileSync(path.join(MOCK_DIR, `${name}.html`), page);
 }
@@ -1041,12 +1193,98 @@ async function openWorktreeMenu(page) {
     location.hash = "#/";
   });
   await sleep(500);
-  await page.getByRole("navigation", { name: "Threads" }).getByRole("button", { name: "New thread in loopy-site" }).click();
+  await page.getByRole("navigation", { name: "Threads" }).getByRole("button", { name: "New thread in storefront" }).click();
   await page.getByText("What should we build in").locator("visible=true").first().waitFor({ timeout: 15_000 });
   await cleanUi(page);
   await page.getByText("Current checkout").locator("visible=true").first().click({ timeout: 8000 });
   await page.getByText("New worktree").first().waitFor({ timeout: 8000 });
   await sleep(400);
+}
+
+// Sample profiles, bots and a workflow, made with the app's own controls.
+async function addSamples(page) {
+  const dialog = page.getByRole("dialog").last();
+  for (const [name, projects] of [
+    ["Client work", ["storefront", "billing-api"]],
+    ["Side projects", ["ios-app", "docs"]],
+  ]) {
+    await page.getByRole("button", { name: "New project profile" }).first().click();
+    await dialog.getByLabel("Name").fill(name);
+    for (const project of projects) await dialog.getByText(project, { exact: true }).click();
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.waitFor({ state: "hidden" });
+  }
+  await page.getByRole("button", { name: "All projects" }).first().click();
+  for (const [name, otter, soul] of [
+    ["Release Pip", "Pip", "Draft release notes from merged pull requests. Ask before publishing."],
+    [
+      "Jira Scout",
+      "Scout",
+      "Prepare up to three stand-up bullets. Link Jira tickets and flag blockers first.\n\nWhen I ask about code, compare the current diff to the tickets. Ask before making any changes.",
+    ],
+  ]) {
+    await page.getByRole("button", { name: "New bot" }).first().click();
+    await dialog.getByLabel("Name").fill(name);
+    await dialog.getByLabel(otter, { exact: true }).click();
+    await dialog.getByLabel("Soul").fill(soul);
+    await dialog.getByRole("button", { name: "Create bot" }).click();
+    await page.getByRole("button", { name: `Open ${name} Home` }).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  }
+  await openCanvas(page);
+  await drawReviewLoop(page);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await dialog.getByLabel("Workflow name").fill("Checkout review");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByText("Saved", { exact: true }).first().waitFor();
+}
+
+async function openCanvas(page) {
+  await page.getByRole("button", { name: "Workflows", exact: true }).first().click();
+  await page.getByRole("button", { name: "New workflow" }).first().click();
+  await page.getByRole("dialog").last().getByText("storefront", { exact: true }).click();
+  await page.getByText("Start from scratch").click();
+  await page.getByRole("button", { name: "Add node" }).waitFor();
+}
+
+// The review loop from docs/user/studio.md in the app repo.
+async function drawReviewLoop(page) {
+  const node = (name) => page.locator(".react-flow__node").filter({ hasText: name });
+  async function drag(from, to) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 12 });
+    await page.mouse.up();
+    await sleep(250);
+  }
+  async function port(name, id) {
+    const box = await node(name).locator(`[data-handleid="${id}"]`).boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+  for (const [kind, name, text, x, y] of [
+    ["Agent", "Draft plan", "Check shipping edge cases.", 730, 200],
+    ["Approval", "Review plan", "", 730, 370],
+    ["Agent", "Implement", "Update rates and run tests.", 560, 560],
+    ["Agent", "Revise plan", "Address review feedback.", 900, 560],
+  ]) {
+    await page.getByRole("button", { name: "Add node" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: kind, exact: true }).click();
+    await page.getByLabel("Name", { exact: true }).fill(name);
+    if (text) await page.getByLabel("Instructions", { exact: true }).fill(text);
+    await page.getByRole("button", { name: "Close", exact: true }).last().click();
+    await sleep(300);
+    const box = await node(name).boundingBox();
+    await drag({ x: box.x + 130, y: box.y + 36 }, { x, y });
+  }
+  for (const [from, id, to] of [
+    ["Draft plan", "next", "Review plan"],
+    ["Review plan", "first", "Implement"],
+    ["Review plan", "second", "Revise plan"],
+    ["Revise plan", "next", "Review plan"],
+  ])
+    await drag(await port(from, id), await port(to, "in"));
+  if ((await page.locator(".react-flow__edge").count()) !== 4) throw new Error("The sample workflow is missing a connection.");
 }
 
 async function main() {
@@ -1063,12 +1301,20 @@ async function main() {
 
   const wsDir = path.join(tmp, "workspaces");
   const workspaces = {
-    loopySite: path.join(wsDir, "loopy-site"),
+    storefront: path.join(wsDir, "storefront"),
+    canvasWorktree: path.join(wsDir, "worktrees", "mountains-canvas"),
+    fallbackWorktree: path.join(wsDir, "worktrees", "mountains-fallback"),
     billingApi: path.join(wsDir, "billing-api"),
     iosApp: path.join(wsDir, "ios-app"),
     docs: path.join(wsDir, "docs"),
   };
-  initGitRepo(workspaces.loopySite, { "package.json": '{"name":"loopy-site","private":true}\n' });
+  initGitRepo(workspaces.storefront, { "package.json": '{"name":"storefront","private":true}\n' });
+  for (const [branch, dir] of [
+    ["feat/mountains-canvas", workspaces.canvasWorktree],
+    ["feat/mountains-fallback", workspaces.fallbackWorktree],
+  ]) {
+    execFileSync("git", ["worktree", "add", "-b", branch, dir], { cwd: workspaces.storefront, stdio: "ignore" });
+  }
   initGitRepo(
     workspaces.billingApi,
     {
@@ -1093,6 +1339,7 @@ async function main() {
     ({ browser } = await connect());
     await waitForMigrations(path.join(userdata, "statev2.sqlite"), 60_000);
     await sleep(1500);
+    assertIsolated();
     await browser.close().catch(() => {});
     await quit(child);
 
@@ -1140,53 +1387,86 @@ async function main() {
     const pid = child.pid;
     const backdropTool = buildBackdropTool(tmp);
     if (process.env.LOOPY_CAPTURE_HOLD) {
-      await applyAppearance(page, { translucent: false });
       console.log("HOLD: app left running on CDP port", cdpPort);
       await sleep(Number(process.env.LOOPY_CAPTURE_HOLD) * 1000);
       return;
     }
 
-    // Part 1: static snapshots of the real UI (solid sidebar, dither off).
+    // Part 1: static snapshots of the real UI (solid sidebar).
     await applyAppearance(page, { translucent: false });
     fs.mkdirSync(MOCK_DIR, { recursive: true });
-    let wroteCss = false;
+    await page.evaluate(() => {
+      location.hash = "#/";
+    });
+    await cleanUi(page);
+    await addSamples(page);
+    const workflowHash = new URL(page.url()).hash;
     for (const scheme of ["light", "dark"]) {
       await setScheme(page, scheme);
       const views = [
-        ["thread", async () => openThread(page, "Add ASCII mountains to the hero", "Static first frame renders before hydration")],
+        ["thread", async () => openMountains(page)],
         ["approval", async () => openThread(page, "Add idempotency keys to webhooks", "Waiting for approval")],
         ["worktree", async () => openWorktreeMenu(page)],
+        [
+          "profiles",
+          async () => {
+            await openMountains(page);
+            await cleanUi(page);
+            await page.getByRole("button", { name: "Project profiles" }).click();
+            await page.getByRole("dialog", { name: "Project profiles" }).waitFor();
+          },
+        ],
+        [
+          "bots",
+          async () => {
+            await page.keyboard.press("Escape");
+            await page.getByRole("button", { name: "Options for Jira Scout" }).click();
+            await page.getByRole("menuitem", { name: "Edit bot" }).click();
+            await page.getByLabel("Soul").waitFor();
+          },
+        ],
+        [
+          "workflow",
+          async () => {
+            await page.keyboard.press("Escape");
+            await page.evaluate((hash) => {
+              location.hash = hash;
+            }, workflowHash);
+            await page.getByText("Revise plan").waitFor();
+          },
+        ],
       ];
+      let css;
       for (const [name, open] of views) {
         await open();
-        if (name !== "worktree") await cleanUi(page);
+        if (name === "thread" || name === "approval") await cleanUi(page);
+        await sleep(500);
         const snap = await snapshotUi(page);
-        if (!wroteCss) {
-          fs.writeFileSync(path.join(MOCK_DIR, "app.css"), await localiseFonts(page, snap.css));
-          wroteCss = true;
-        }
-        writeMock(`${name}-${scheme}`, snap);
+        css = snap.css;
+        writeMock(`${name}-${scheme}`, await localiseAssets(page, snap.html));
         if (name === "worktree") await page.keyboard.press("Escape");
       }
+      // Some screens load their styles on first use, so keep the stylesheet from the last one.
+      if (scheme === "light") fs.writeFileSync(path.join(MOCK_DIR, "app.css"), await localiseAssets(page, css));
       console.log(`Snapshotted ${scheme} UI.`);
     }
 
     // Part 2: native-window screenshots for the hero (translucent sidebar over a clean backdrop).
-    await applyAppearance(page, { translucent: true });
     for (const scheme of ["dark", "light"]) {
+      await applyAppearance(page, { translucent: true });
       const suffix = scheme === "dark" ? "-dark" : "";
       backdrop?.kill();
       backdrop = spawn(backdropTool, scheme === "dark" ? ["2b2b30", "0d0d10"] : ["e9e9ec", "bdbdc4"], { stdio: "ignore" });
       await sleep(800);
       await setScheme(page, scheme);
-      await openThread(page, "Add ASCII mountains to the hero", "Static first frame renders before hydration");
+      await openMountains(page);
       await cleanUi(page);
       await grab(winTool, pid, page, path.join(SCREENS_DIR, `app${suffix}.png`));
       console.log(`Captured ${scheme} screenshot.`);
     }
 
     // Everything succeeded: verify the bundle, then replace the real folders.
-    const expected = ["app.css", ...["thread", "approval", "worktree"].flatMap((v) => [`${v}-light.html`, `${v}-dark.html`])];
+    const expected = ["app.css", ...["thread", "approval", "worktree", "profiles", "bots", "workflow"].flatMap((v) => [`${v}-light.html`, `${v}-dark.html`])];
     const missing = expected.filter((f) => !fs.existsSync(path.join(MOCK_DIR, f)));
     if (missing.length || !fs.existsSync(path.join(SCREENS_DIR, "app.png")) || !fs.existsSync(path.join(SCREENS_DIR, "app-dark.png"))) {
       throw new Error(`Incomplete capture, leaving public/ untouched. Missing: ${missing.join(", ") || "screenshots"}`);
@@ -1194,7 +1474,9 @@ async function main() {
     fs.rmSync(FINAL_MOCK_DIR, { recursive: true, force: true });
     fs.cpSync(MOCK_DIR, FINAL_MOCK_DIR, { recursive: true });
     fs.mkdirSync(FINAL_SCREENS_DIR, { recursive: true });
-    for (const f of ["app.png", "app-dark.png"]) fs.copyFileSync(path.join(SCREENS_DIR, f), path.join(FINAL_SCREENS_DIR, f));
+    for (const f of ["app.png", "app-dark.png"]) {
+      await sharp(path.join(SCREENS_DIR, f)).png({ palette: true, quality: 95, effort: 10 }).toFile(path.join(FINAL_SCREENS_DIR, f));
+    }
     console.log(`Done (${app.label}): public/screens/app*.png and public/mock/.`);
   } finally {
     backdrop?.kill();

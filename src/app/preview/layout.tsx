@@ -35,7 +35,7 @@ export default async function PreviewLayout({ children }: { children: React.Reac
             />
             <h1 className="text-[clamp(1.65rem,7vw,3rem)] leading-tight font-semibold tracking-tight">Loopy Preview</h1>
             <p className="mt-3 max-w-xs text-base leading-snug text-balance text-navy-soft sm:max-w-sm sm:text-lg lg:max-w-lg">
-              See what’s coming to Loopy for Mac.
+              Try new Mac builds before they reach Stable.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
               <Button asChild className={`${btnSolid} dark:bg-white dark:text-black dark:hover:bg-neutral-200`}>
@@ -107,7 +107,7 @@ export default async function PreviewLayout({ children }: { children: React.Reac
                 }}
               />
               <p className="mt-3 text-sm leading-relaxed text-navy-soft">
-                Open a sample thread, edit a shipping rule and connect a review loop in Studio.
+                Open a sample thread, edit a shipping rule and connect a review loop in Workflows.
                 The tour never sends the prompt or changes your files.{" "}
                 <a href="/preview/preview-guide.webp" className="underline underline-offset-4">
                   View the tour screenshot

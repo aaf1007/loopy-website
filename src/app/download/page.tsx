@@ -85,7 +85,7 @@ export default async function DownloadPage() {
                   <Image src="/brand/mascot.webp" width={82} height={56} loading="eager" unoptimized className="w-16 shrink-0 lg:w-20" alt="" />
                   <span>
                     <span className="block text-lg font-semibold tracking-tight">Loopy Preview</span>
-                    <span className="mt-1 block text-sm text-navy-soft">See what’s coming to Mac.</span>
+                    <span className="mt-1 block text-sm text-navy-soft">Try new Mac builds before Stable.</span>
                     <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium group-hover:underline">
                       Explore Preview <IconArrowUpRight className="size-4" />
                     </span>

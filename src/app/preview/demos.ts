@@ -15,14 +15,13 @@ export type Demo = {
   docs: string;
 };
 
-// First signed Preview 0.1.11-preview.20261216.25 verified against commit f44053af7d95.
-// The moving preview tag alone doesn't establish which features shipped.
+// "In Stable" entries were checked against the v0.4.0 candidate, commit b1181451216.
 export const demos: Demo[] = [
   {
     id: "worktree-threads",
     title: "Worktree threads",
     icon: GitBranch,
-    status: "In Preview",
+    status: "In Stable",
     duration: "0:16",
     aspectRatio: "1184 / 672",
     caption: "Sample project · Two branches, one coordinator",
@@ -35,22 +34,22 @@ export const demos: Demo[] = [
     prompt:
       "Use two agents in separate worktrees. Have one add free shipping on orders of $50 or more and the other write boundary tests. Keep this thread as coordinator. Don’t push or merge.",
     related: { id: "edit-diff", label: "Watch a separate diff review" },
-    docs: "docs/user/thread-sidebar.md#inspect-agent-work",
+    docs: "docs/user/thread-sidebar.md#group-threads-by-project",
   },
   {
     id: "studio",
-    title: "Studio",
+    title: "Workflows",
     icon: Workflow,
-    status: "In Preview",
-    duration: "0:14",
-    aspectRatio: "1160 / 670",
-    caption: "Sample project · A saved review loop",
+    status: "In Stable",
+    duration: "0:19",
+    aspectRatio: "1160 / 672",
+    caption: "Sample project · Running a workflow needs Labs",
     outcome: "Send revised plans back for approval",
     steps: [
-      "Right-click a project and choose Open Studio. Choose Add node → Agent and name it Draft plan. On an Instructions node, link AGENTS.md and connect it to Draft plan.",
-      "Add a Review plan approval and two agents named Implement and Revise plan. Connect Draft plan to Review plan. Drag Approve to Implement and Revise to Revise plan. Connect Revise plan back to Review plan.",
+      "Open Workflows from the sidebar, choose New workflow, pick a project, then choose Start from scratch. On the canvas, choose Add node → Agent and name it Draft plan. Add an Approval named Review plan and two more agents named Implement and Revise plan.",
+      "Select Draft plan and set Next step to Review plan, or drag from the bottom of one step to the top of the next. Route Approve to Implement and Revise to Revise plan. Connect Revise plan back to Review plan.",
       "Choose Save and name the workflow. Later edits save automatically. Saving the design doesn’t start a run.",
-      "To try it in your project, enable Workflows in Settings → Labs and choose Run workflow. Ask for a shipping plan, request a revision, then approve the revised plan.",
+      "Running a workflow is a Labs feature, off by default. Turn on Settings → Labs → Workflows, then choose Run workflow. Ask for a shipping plan, request a revision, then approve the revised plan.",
     ],
     docs: "docs/user/studio.md#sketch-a-review-loop",
   },
