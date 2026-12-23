@@ -10,7 +10,7 @@ import { cn } from "cn";
 const WINDOW_W = 1440;
 const WINDOW_H = 900;
 
-type View = "thread" | "approval" | "worktree";
+type View = "thread" | "approval" | "worktree" | "profiles" | "bots" | "workflow";
 
 export function AppView({
   view,

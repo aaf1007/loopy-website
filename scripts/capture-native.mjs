@@ -1182,7 +1182,7 @@ function writeMock(name, html) {
     "<!doctype html>" +
     html.replace(
       "</head>",
-      '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"><style>html,body{overflow:hidden!important;pointer-events:none!important;user-select:none!important}</style></head>',
+      '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"><style>html,body{overflow:hidden!important;pointer-events:none!important;user-select:none!important}*{content-visibility:visible!important}</style></head>',
     );
   fs.writeFileSync(path.join(MOCK_DIR, `${name}.html`), page);
 }
