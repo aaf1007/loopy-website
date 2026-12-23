@@ -20,6 +20,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const FINAL_SCREENS_DIR = path.join(REPO_ROOT, "public", "screens");
@@ -1473,7 +1474,9 @@ async function main() {
     fs.rmSync(FINAL_MOCK_DIR, { recursive: true, force: true });
     fs.cpSync(MOCK_DIR, FINAL_MOCK_DIR, { recursive: true });
     fs.mkdirSync(FINAL_SCREENS_DIR, { recursive: true });
-    for (const f of ["app.png", "app-dark.png"]) fs.copyFileSync(path.join(SCREENS_DIR, f), path.join(FINAL_SCREENS_DIR, f));
+    for (const f of ["app.png", "app-dark.png"]) {
+      await sharp(path.join(SCREENS_DIR, f)).png({ palette: true, quality: 95, effort: 10 }).toFile(path.join(FINAL_SCREENS_DIR, f));
+    }
     console.log(`Done (${app.label}): public/screens/app*.png and public/mock/.`);
   } finally {
     backdrop?.kill();
