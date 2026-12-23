@@ -15,7 +15,7 @@ const faqs = [
   {
     question: "Does my code leave my computer?",
     answer:
-      "Loopy runs on your computer and keeps your threads there. Your code goes only to the agents you choose to run.",
+      "Loopy runs on your computer and keeps your threads there. Your code goes only to the agents you choose to run and the services you connect. Give a bot a connector, and that service receives what the bot sends it.",
   },
   {
     question: "Which platforms does Loopy run on?",

@@ -107,7 +107,7 @@ export default async function PreviewLayout({ children }: { children: React.Reac
                 }}
               />
               <p className="mt-3 text-sm leading-relaxed text-navy-soft">
-                Open a sample thread, edit a shipping rule and connect a review loop in Studio.
+                Open a sample thread, edit a shipping rule and connect a review loop in Workflows.
                 The tour never sends the prompt or changes your files.{" "}
                 <a href="/preview/preview-guide.webp" className="underline underline-offset-4">
                   View the tour screenshot

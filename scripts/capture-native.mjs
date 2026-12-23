@@ -3,12 +3,12 @@
  * Captures Retina screenshots of the REAL packaged Loopy desktop app (Electron window, native
  * traffic lights included), in the Loopy theme with dither off, light and dark.
  *
- * Isolation: the app is launched with a throwaway HOME, so it has its own data dir, its own
- * server port and its own single-instance lock. Your live Loopy session is never touched or
- * captured; only seeded demo projects appear.
+ * Isolation: the app is launched with a throwaway HOME and a clean environment, so it has its own
+ * data dir, its own server port and its own single-instance lock. Your live Loopy session is never
+ * touched or captured; only seeded demo projects appear.
  *
  * Needs: Node.js 22.16 or later (node:sqlite), macOS, /Applications/Loopy.app (or "Loopy (Beta).app"), Screen Recording permission
- * for the terminal. Output:
+ * for the terminal. Set LOOPY_CAPTURE_APP to the path of another build, such as a release candidate. Output:
  *   public/screens/app[-dark].png        native-window screenshots (hero)
  *   public/mock/{thread,approval,worktree}-{light,dark}.html + app.css + assets/
  *     static snapshots of the real app UI (its own markup and stylesheet), shown in iframes
@@ -20,7 +20,6 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright-core";
-import sharp from "sharp";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const FINAL_SCREENS_DIR = path.join(REPO_ROOT, "public", "screens");
@@ -799,7 +798,9 @@ function seedDatabase(dbPath, workspaces) {
 }
 
 
-const APPS = ["/Applications/Loopy.app", "/Applications/Loopy (Beta).app"];
+const APPS = process.env.LOOPY_CAPTURE_APP
+  ? [process.env.LOOPY_CAPTURE_APP]
+  : ["/Applications/Loopy.app", "/Applications/Loopy (Beta).app"];
 const WIDTH = 1440;
 const HEIGHT = 900;
 // A free port per run, so we can only ever attach to the instance we started.
@@ -821,7 +822,7 @@ function resolveApp() {
     const bin = path.join(app, "Contents", "MacOS", name);
     if (fs.existsSync(bin)) return { bin, label: path.basename(app) };
   }
-  throw new Error("Install Loopy.app (or Loopy (Beta).app) in /Applications first.");
+  throw new Error(`No Loopy app found at ${APPS.join(" or ")}.`);
 }
 
 // CGWindowList needs Swift; compile a tiny helper once.
@@ -883,8 +884,12 @@ app.run()
 
 function launchApp(app, home) {
   const child = spawn(app.bin, [`--remote-debugging-port=${cdpPort}`, "--use-mock-keychain"], {
+    // Pass nothing else through. A terminal inside Loopy sets T3CODE_HOME, which would open your real data.
     env: {
-      ...process.env,
+      PATH: "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin",
+      TMPDIR: process.env.TMPDIR,
+      LANG: "en_US.UTF-8",
+      SHELL: "/bin/zsh",
       HOME: home,
       T3CODE_DISABLE_AUTO_UPDATE: "true",
       T3CODE_TELEMETRY_ENABLED: "false",

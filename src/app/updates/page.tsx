@@ -14,6 +14,16 @@ export const metadata: Metadata = {
 };
 
 const highlights: Record<string, { title: string; changes: string[] }> = {
+  "v0.4.0": {
+    title: "Profiles, Bots and a home for your workflows",
+    changes: [
+      "Switch between groups of projects without losing your current chat.",
+      "Create bots with their own instructions, memory and connectors.",
+      "Follow agents working in separate worktrees from the sidebar.",
+      "Design workflows on a visual canvas. Turn on Workflows in Labs to run them.",
+      "Edit code in File view, with review comments that stay with the lines they’re about.",
+    ],
+  },
   "v0.3.0": {
     title: "Edit files right in the diff",
     changes: [
